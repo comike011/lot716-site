@@ -1,0 +1,7 @@
+{
+  "scale": 150,
+  "inertiaFloor": 1e-5,
+  "linearSlop": 0.005,
+  "velocityIterations": 10,
+  "positionIterations": 10
+}
