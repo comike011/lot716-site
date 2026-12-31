@@ -22,9 +22,11 @@ test('web physics defaults are the measured values from the spec', () => {
   assert.deepEqual(json('demo.json'), {
     scale: 150,
     inertiaFloor: 1e-5,
-    linearSlop: 0.005,
+    linearSlop: 0.0005,
     velocityIterations: 10,
     positionIterations: 10,
+    halfSteps: true,
+    landingDamping: 1,
   });
 });
 

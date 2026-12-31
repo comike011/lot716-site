@@ -40,6 +40,8 @@ export class ThrowSimulation {
     this.flightSeconds = 0;
     this.elapsed = 0;
     this.hitstopRemaining = 0;
+    this.landedAt = null;
+    this.landingDampingApplied = false;
     this.justJudged = false;
     this.maxSep = 0;
     this.air = 0;
@@ -110,15 +112,29 @@ export class ThrowSimulation {
     if (!this.result && this.hitPause && this.hitstopRemaining > 0) speed = 0;
     else if (!this.result && this.slowMotion && this.isAboutToHitTable()) speed = this.tuning.slowMotion.speed;
     if (this.hitstopRemaining > 0) this.hitstopRemaining = Math.max(0, this.hitstopRemaining - 1 / 60);
-    if (!this.result) this.ragdoll.steer(speed / 60);
     this.pendingHit = null;
-    this.ragdoll.world.step(speed / 60, this.config.velocityIterations, this.config.positionIterations);
-    this.ragdoll.updateLadderContact();
-    if (this.pendingHit) this.judgeContact(this.pendingHit);
-    this.pendingHit = null;
-    this.lastVelocity = this.ragdoll.meanVelocity();
+    const substeps = this.config.halfSteps ? 2 : 1;
+    for (let step = 0; step < substeps; step += 1) {
+      const subSpeed = this.result ? 1 : speed;
+      if (!this.result) this.ragdoll.steer(subSpeed / (60 * substeps));
+      this.ragdoll.world.step(subSpeed / (60 * substeps), this.config.velocityIterations, this.config.positionIterations);
+      this.ragdoll.updateLadderContact();
+      if (this.pendingHit) {
+        this.judgeContact(this.pendingHit);
+        this.pendingHit = null;
+      }
+      this.lastVelocity = this.ragdoll.meanVelocity();
+    }
     this.elapsed += 1 / 60;
     if (!this.result) this.flightSeconds += 1 / 60;
+    if (!this.landingDampingApplied && this.config.landingDamping != null
+      && this.landedAt !== null && this.elapsed - this.landedAt >= 1) {
+      for (const body of this.ragdoll.partList) {
+        body.setAngularDamping(this.config.landingDamping);
+        body.setLinearDamping(this.config.landingDamping);
+      }
+      this.landingDampingApplied = true;
+    }
 
     this.maxSep = Math.max(this.maxSep, this.ragdoll.jointSeparation());
     this.maxLim = Math.max(this.maxLim, this.ragdoll.jointLimitExcess());
@@ -150,6 +166,7 @@ export class ThrowSimulation {
       forcePerMps: this.tuning.smash.forcePerMps,
     });
     this.contact = hit;
+    this.landedAt = this.elapsed;
     this.result = {
       ...verdict,
       part: hit.part,

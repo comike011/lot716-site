@@ -62,6 +62,28 @@ test('a flip replaces the table with one rotating whole-table body', () => {
   assert.equal(simulation.ragdoll.debris[0].kind, 'tableWhole');
 });
 
+test('two half steps preserve the verdict while reducing impact joint stretch', () => {
+  const tuned = { ...config, linearSlop: 0.0005, halfSteps: false };
+  const full = simulateThrow(planck, { ...options, config: tuned, seed: 7, k: 1.08, maxFrames: 150 });
+  const half = simulateThrow(planck, { ...options, config: { ...tuned, halfSteps: true }, seed: 7, k: 1.08, maxFrames: 150 });
+  assert.equal(half.result, full.result);
+  assert.ok(half.maxSep < full.maxSep, `half ${half.maxSep} did not improve on full ${full.maxSep}`);
+});
+
+test('raising damping one second after landing settles previously twitching throws', () => {
+  const tuned = { ...config, linearSlop: 0.0005, halfSteps: true };
+  const batch = (landingDamping) => {
+    const random = seededRandom(1);
+    const settings = { ...options, config: { ...tuned, landingDamping }, random };
+    for (let index = 0; index < 30; index += 1) simulateThrow(planck, { ...settings, k: 1 });
+    return Array.from({ length: 30 }, () => simulateThrow(planck, { ...settings, k: 0.92 }));
+  };
+  const baseline = batch(undefined);
+  const damped = batch(1);
+  assert.ok(baseline.some((run) => run.settle === null), 'fixture no longer contains a twitching throw');
+  assert.ok(damped.every((run) => run.settle !== null), 'landing damping left a throw unsettled');
+});
+
 test('launch floors every part rotational inertia at the SpriteKit value', () => {
   const ragdoll = createRagdollWorld(planck, { tuning, config });
   ragdoll.launch({ x: 100, y: 100 }, seededRandom(1));

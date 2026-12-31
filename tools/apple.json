@@ -1,0 +1,36 @@
+{
+  "ladder": {
+    "1": {
+      "outcomes": { "break": 0.85, "bounce": 0.15 },
+      "parts": { "arm": 0.6, "head": 0.24, "leg": 0.16 },
+      "x": 222.3,
+      "fall": 155.4
+    },
+    "0.92": {
+      "outcomes": { "flip": 0.99, "miss": 0.01 },
+      "parts": { "arm": 0.16, "head": 0.83, "torso": 0.01 },
+      "x": 199.4,
+      "fall": 151.6
+    },
+    "1.08": {
+      "outcomes": { "flip": 0.72, "bounce": 0.23, "miss": 0.05 },
+      "parts": { "leg": 0.69, "arm": 0.25, "head": 0.05, "torso": 0.01 },
+      "x": 251.9,
+      "fall": 166.8
+    }
+  },
+  "pickup": {
+    "1": {
+      "outcomes": { "break": 0.91, "bounce": 0.09 },
+      "x": 222.6,
+      "fall": 161.5
+    }
+  },
+  "bus": {
+    "1": {
+      "outcomes": { "break": 0.95, "bounce": 0.05 },
+      "x": 223.6,
+      "fall": 178.2
+    }
+  }
+}
