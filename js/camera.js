@@ -46,5 +46,6 @@ export function cameraX({
   if (mode === "aiming") return aiming;
   const target =
     mode === "contact" ? tableX - view.width / 2 : fanX - view.width / 2;
-  return Math.max(previous, Math.round(previous + (target - previous) * ease));
+  const next = Math.round(previous + (target - previous) * ease);
+  return mode === "flight" ? Math.max(previous, next) : next;
 }

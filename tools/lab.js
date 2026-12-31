@@ -10,10 +10,19 @@ export function evaluateMarks(rows, breakingRows) {
   const centered = ladder.find((row) => row.k === 1);
   if (
     !centered ||
+    !Number.isFinite(centered.outcomes.break) ||
     Math.abs((centered.outcomes.break ?? 0) - 0.85) > 0.1 + Number.EPSILON
   ) {
     failures.push("ladder k1.0 break rate is outside 75–95%");
   }
+  const finiteRow = (row) =>
+    [row.air, row.maxSep, row.slowestSettle, row.unsettled].every(
+      Number.isFinite,
+    );
+  if (!ladder.every(finiteRow))
+    failures.push("normal ladder acceptance metrics are not finite");
+  if (!breakingRows.every(finiteRow))
+    failures.push("breaking ladder acceptance metrics are not finite");
   if (Math.max(...ladder.map((row) => row.air)) > 1)
     failures.push("in-flight joint separation exceeds 1 px");
   if (Math.max(...ladder.map((row) => row.maxSep)) > 3)
@@ -31,14 +40,26 @@ export function evaluateMarks(rows, breakingRows) {
   return failures;
 }
 
-function summarize(setup, k, runs) {
-  const outcomes = {};
-  const parts = {};
+export function summarize(setup, k, runs) {
+  const outcomeCounts = {};
+  const partCounts = {};
   for (const run of runs) {
-    outcomes[run.result] = (outcomes[run.result] ?? 0) + 1 / runs.length;
+    outcomeCounts[run.result] = (outcomeCounts[run.result] ?? 0) + 1;
     if (run.hit?.part)
-      parts[run.hit.part] = (parts[run.hit.part] ?? 0) + 1 / runs.length;
+      partCounts[run.hit.part] = (partCounts[run.hit.part] ?? 0) + 1;
   }
+  const outcomes = Object.fromEntries(
+    Object.entries(outcomeCounts).map(([key, count]) => [
+      key,
+      count / runs.length,
+    ]),
+  );
+  const parts = Object.fromEntries(
+    Object.entries(partCounts).map(([key, count]) => [
+      key,
+      count / runs.length,
+    ]),
+  );
   const mean = (values) =>
     values.reduce((sum, value) => sum + value, 0) / values.length;
   const hits = runs.filter((run) => run.hit);

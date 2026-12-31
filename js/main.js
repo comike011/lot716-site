@@ -6,7 +6,7 @@ import { seededRandom, ThrowSimulation } from "./throw.js";
 export function advanceFrame(delta, accumulator, rules) {
   const tick = 1 / 60;
   if (Math.abs(delta - tick) <= tick * rules.frameTolerance + Number.EPSILON)
-    return { ticks: 1, accumulator: 0 };
+    return { ticks: 1, accumulator: Math.max(0, accumulator) };
   const total = Math.max(0, accumulator) + Math.max(0, delta);
   const available = Math.floor(total / tick);
   const ticks = Math.min(rules.maxTicks, available);

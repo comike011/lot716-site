@@ -133,6 +133,19 @@ test("contact eases toward a centered table", () => {
   );
 });
 
+test("contact can move the camera left to center the table", () => {
+  assert.equal(
+    cameraX({
+      stage: makeStage(390, 844, 3),
+      mode: "contact",
+      previous: 229,
+      tableX: 230,
+      ease: 0.25,
+    }),
+    205,
+  );
+});
+
 test("sideways centers the 320-pixel world without following the fan", () => {
   const view = makeStage(1440, 900, 1);
   assert.equal(

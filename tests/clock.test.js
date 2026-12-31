@@ -27,6 +27,13 @@ test("ordinary slow frames retain a partial tick for the next frame", () => {
   close(next.accumulator, result.accumulator);
 });
 
+test("a near-60 Hz frame preserves a partial tick from the prior frame", () => {
+  const slow = advanceFrame(0.025, 0, rules);
+  const next = advanceFrame(1 / 60, slow.accumulator, rules);
+  assert.equal(next.ticks, 1);
+  close(next.accumulator, slow.accumulator);
+});
+
 test("a long frame runs at most three ticks and drops the remaining backlog", () => {
   assert.deepEqual(advanceFrame(0.1, 0, rules), { ticks: 3, accumulator: 0 });
   assert.deepEqual(advanceFrame(0.05, 0, rules), { ticks: 3, accumulator: 0 });

@@ -92,6 +92,18 @@ test("breaking carries the fan through and creates two halves and four sticks", 
     ],
   );
   assert.equal(simulation.ragdoll.tableBody, null);
+  for (const piece of simulation.ragdoll.debris) {
+    const mass = { mass: 0, center: planck.Vec2(0, 0), I: 0 };
+    piece.body.getMassData(mass);
+    const centerInertia =
+      mass.I -
+      mass.mass *
+        (mass.center.x * mass.center.x + mass.center.y * mass.center.y);
+    assert.ok(
+      centerInertia >= config.inertiaFloor,
+      `${piece.kind} center-of-mass inertia ${centerInertia}`,
+    );
+  }
   const velocity = simulation.ragdoll.meanVelocity();
   assert.ok(Number.isFinite(velocity.x) && Number.isFinite(velocity.y));
 });
@@ -112,6 +124,22 @@ test("a flip replaces the table with one rotating whole-table body", () => {
   assert.equal(simulation.result.result, "flip");
   assert.equal(simulation.ragdoll.debris.length, 1);
   assert.equal(simulation.ragdoll.debris[0].kind, "tableWhole");
+});
+
+test("hit-stop freezes every physics substep for the full timer", () => {
+  const simulation = new ThrowSimulation(planck, {
+    ...options,
+    seed: 1,
+    hitPause: true,
+  });
+  simulation.launchIdeal(1);
+  for (let frame = 0; frame < 600 && !simulation.result; frame += 1)
+    simulation.tick();
+  assert.equal(simulation.result.result, "break");
+  assert.ok(simulation.hitstopRemaining > 0);
+  const center = simulation.centerOfMass();
+  for (let frame = 0; frame < 5; frame += 1) simulation.tick();
+  assert.deepEqual(simulation.centerOfMass(), center);
 });
 
 test("two half steps preserve the verdict while reducing impact joint stretch", () => {

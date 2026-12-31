@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluateMarks } from "../tools/lab.js";
+import * as lab from "../tools/lab.js";
+
+const { evaluateMarks } = lab;
 
 const good = {
   setup: "ladder",
@@ -48,6 +50,42 @@ test("the lab rejects twitching throws in normal and breaking runs", () => {
   assert.equal(failures.length, 2);
   assert.match(failures[0], /normal ladder/);
   assert.match(failures[1], /breaking ladder/);
+});
+
+test("integer throw counts produce exact inclusive break-rate boundaries", () => {
+  for (const [count, breaks] of [
+    [300, 225],
+    [20, 19],
+  ]) {
+    const runs = Array.from({ length: count }, (_, index) => ({
+      result: index < breaks ? "break" : "bounce",
+      hit: null,
+      air: 0,
+      maxSep: 0,
+      maxLim: 0,
+      settle: 1,
+    }));
+    const row = lab.summarize("ladder", 1, runs);
+    assert.equal(row.outcomes.break, breaks / count);
+    assert.deepEqual(evaluateMarks([row], [goodBreaking]), []);
+  }
+});
+
+test("nonfinite acceptance metrics can never produce a clean lab pass", () => {
+  const rows = [
+    { ...good, outcomes: { break: NaN } },
+    { ...good, air: NaN },
+    { ...good, maxSep: NaN },
+    { ...good, slowestSettle: NaN },
+    { ...good, unsettled: NaN },
+  ];
+  for (const row of rows) {
+    assert.ok(
+      evaluateMarks([row], [goodBreaking]).length > 0,
+      JSON.stringify(row),
+    );
+  }
+  assert.ok(evaluateMarks([good], [{ ...goodBreaking, air: NaN }]).length > 0);
 });
 
 test("pickup and bus rows are informational, not acceptance marks", () => {

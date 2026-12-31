@@ -149,10 +149,14 @@ export function createRagdollWorld(
   function floorInertia(body) {
     const mass = { mass: 0, center: pl.Vec2(0, 0), I: 0 };
     body.getMassData(mass);
+    const offset =
+      mass.mass *
+      (mass.center.x * mass.center.x + mass.center.y * mass.center.y);
+    const centerInertia = Math.max(mass.I - offset, config.inertiaFloor);
     body.setMassData({
       mass: mass.mass,
       center: mass.center,
-      I: Math.max(mass.I, config.inertiaFloor),
+      I: centerInertia + offset,
     });
   }
 

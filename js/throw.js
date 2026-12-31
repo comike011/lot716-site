@@ -120,7 +120,7 @@ export class ThrowSimulation {
     if (!this.launched) return;
     this.justJudged = false;
     let speed = 1;
-    if (!this.result && this.hitPause && this.hitstopRemaining > 0) speed = 0;
+    if (this.hitPause && this.hitstopRemaining > 0) speed = 0;
     else if (!this.result && this.slowMotion && this.isAboutToHitTable())
       speed = this.tuning.slowMotion.speed;
     if (this.hitstopRemaining > 0)
@@ -128,7 +128,12 @@ export class ThrowSimulation {
     this.pendingHit = null;
     const substeps = this.config.halfSteps ? 2 : 1;
     for (let step = 0; step < substeps; step += 1) {
-      const subSpeed = this.result ? 1 : speed;
+      const subSpeed =
+        speed === 0 || (this.hitPause && this.hitstopRemaining > 0)
+          ? 0
+          : this.result
+            ? 1
+            : speed;
       if (!this.result) this.ragdoll.steer(subSpeed / (60 * substeps));
       this.ragdoll.world.step(
         subSpeed / (60 * substeps),
