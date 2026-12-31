@@ -1,11 +1,11 @@
 #!/bin/bash
+# Regenerates assets/ from a clean checkout of the game.
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then
   echo "usage: tools/export/export.sh <path to lot716>" >&2
   exit 2
 fi
-
 GAME=$(cd "$1" && pwd)
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 if [ ! -d "$GAME/Lot716" ]; then
@@ -24,7 +24,7 @@ SOURCES=("$ROOT"/tools/export/*.swift)
 for source in "$GAME"/Lot716/PixelKit/*.swift; do
   [ "$(basename "$source")" = "Dither.swift" ] || SOURCES+=("$source")
 done
-for name in FanArt FanRagdoll LotLook TableArt VehicleArt LotArt SnowArt Snowbank FlameArt Landing Tuning SeededRandom Sound Theme; do
+for name in ConditionsRoll FanArt FanRagdoll FlameArt Landing Lines LotArt LotLook SeededRandom SnowArt Snowbank Sound TableArt Theme TrayArt Tuning VehicleArt; do
   SOURCES+=("$GAME/Lot716/Game/$name.swift")
 done
 
