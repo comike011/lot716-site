@@ -1,4 +1,12 @@
-export function idealArc({ startX, startY, targetX, targetY, apexRise, gravity, wind = 0 }) {
+export function idealArc({
+  startX,
+  startY,
+  targetX,
+  targetY,
+  apexRise,
+  gravity,
+  wind = 0,
+}) {
   const apexY = startY + apexRise;
   if (apexRise < 0 || apexY < targetY || gravity <= 0) return null;
   const up = Math.sqrt(2 * gravity * apexRise) / gravity;
@@ -8,7 +16,8 @@ export function idealArc({ startX, startY, targetX, targetY, apexRise, gravity, 
   return {
     startX,
     startY,
-    velocityX: (targetX - startX - 0.5 * wind * flightTime * flightTime) / flightTime,
+    velocityX:
+      (targetX - startX - 0.5 * wind * flightTime * flightTime) / flightTime,
     velocityY: gravity * up,
     gravity,
     wind,

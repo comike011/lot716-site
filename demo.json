@@ -5,5 +5,17 @@
   "velocityIterations": 10,
   "positionIterations": 10,
   "halfSteps": true,
-  "landingDamping": 1
+  "landingDamping": 1,
+  "cameraEase": 0.12,
+  "stage": {
+    "portraitWidth": 195,
+    "landscapeWidth": 320,
+    "landscapeHeight": 180,
+    "portraitGroundFraction": 0.29,
+    "landscapeGroundMargin": 20
+  },
+  "clock": {
+    "frameTolerance": 0.2,
+    "maxTicks": 3
+  }
 }

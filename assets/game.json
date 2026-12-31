@@ -12,12 +12,15 @@
     "ground" : "#b2c6e4",
     "groundHigh" : "#eef4fc",
     "groundLow" : "#788cb0",
+    "ink" : "#0d0b14",
+    "red" : "#d62434",
     "sky" : [
       "#7c869e",
       "#929cb2",
       "#a8b1c4",
       "#bec5d4"
-    ]
+    ],
+    "white" : "#f4f4f0"
   },
   "tuning" : {
     "baseTable" : "standard",

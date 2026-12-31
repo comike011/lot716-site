@@ -138,7 +138,8 @@ let game: [String: Any] = [
     "ladder": ["surface": surface, "stand": ladder.stand,
                "solid": [ladder.solid.lowerBound, ladder.solid.upperBound]],
     "look": ["sky": look.sky.map(hex), "ground": hex(look.ground),
-             "groundHigh": hex(look.groundHigh), "groundLow": hex(look.groundLow)],
+             "groundHigh": hex(look.groundHigh), "groundLow": hex(look.groundLow),
+             "ink": hex(Palette.K), "white": hex(Palette.W), "red": hex(Palette.RED)],
     "tuning": tuning,
 ]
 try writeJSON(game, to: assetsURL.appendingPathComponent("game.json"))
