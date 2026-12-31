@@ -1,0 +1,825 @@
+{
+  "commit" : "7ef8766f382604f2ae6a76a01b0cde73adb913a4",
+  "ladder" : {
+    "solid" : [
+      2,
+      17
+    ],
+    "stand" : 10,
+    "surface" : 31
+  },
+  "look" : {
+    "ground" : "#b2c6e4",
+    "groundHigh" : "#eef4fc",
+    "groundLow" : "#788cb0",
+    "ink" : "#0d0b14",
+    "red" : "#d62434",
+    "sky" : [
+      "#7c869e",
+      "#929cb2",
+      "#a8b1c4",
+      "#bec5d4"
+    ],
+    "white" : "#f4f4f0"
+  },
+  "tuning" : {
+    "baseTable" : "standard",
+    "bodyFactor" : {
+      "back" : 1,
+      "elbow" : 1,
+      "feet" : 0.40000000000000002,
+      "side" : 0.69999999999999996
+    },
+    "cap" : 8,
+    "challenges" : [
+      {
+        "event" : "break",
+        "id" : "first_break",
+        "kind" : "feat",
+        "reward" : 5,
+        "target" : 1
+      },
+      {
+        "event" : "allWings",
+        "id" : "all_wings",
+        "kind" : "feat",
+        "reward" : 5,
+        "target" : 1
+      },
+      {
+        "event" : "snowbank",
+        "id" : "into_the_bank",
+        "kind" : "feat",
+        "reward" : 5,
+        "target" : 1
+      },
+      {
+        "event" : "break",
+        "id" : "cooler_break",
+        "kind" : "feat",
+        "reward" : 5,
+        "spot" : "cooler_stack",
+        "target" : 1
+      },
+      {
+        "event" : "streak",
+        "id" : "streak_3",
+        "kind" : "feat",
+        "reward" : 5,
+        "target" : 3
+      },
+      {
+        "event" : "break",
+        "id" : "card_fold",
+        "kind" : "feat",
+        "reward" : 5,
+        "table" : "card_table",
+        "target" : 1
+      },
+      {
+        "event" : "break",
+        "id" : "pickup_5",
+        "kind" : "counter",
+        "reward" : 5,
+        "spot" : "pickup_bed",
+        "target" : 5
+      },
+      {
+        "event" : "wings",
+        "id" : "wings_25",
+        "kind" : "counter",
+        "reward" : 5,
+        "target" : 25
+      },
+      {
+        "event" : "break",
+        "id" : "sunset_break",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 1,
+        "time" : "sunset"
+      },
+      {
+        "event" : "allWingsAndBreak",
+        "id" : "wings_and_break",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 1
+      },
+      {
+        "event" : "flip",
+        "id" : "flip_one",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 1
+      },
+      {
+        "event" : "break",
+        "id" : "minivan_10",
+        "kind" : "counter",
+        "reward" : 10,
+        "spot" : "minivan_roof",
+        "target" : 10
+      },
+      {
+        "event" : "score",
+        "id" : "score_1000",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 1000
+      },
+      {
+        "event" : "break",
+        "id" : "wind_break",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 1,
+        "weather" : "wind_gusts"
+      },
+      {
+        "event" : "collapse",
+        "id" : "knock_over",
+        "kind" : "feat",
+        "reward" : 10,
+        "table" : "wobbly_legs",
+        "target" : 1
+      },
+      {
+        "event" : "break",
+        "id" : "fire_break",
+        "kind" : "feat",
+        "reward" : 10,
+        "table" : "on_fire",
+        "target" : 1
+      },
+      {
+        "event" : "streak",
+        "id" : "streak_5",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 5
+      },
+      {
+        "event" : "break",
+        "id" : "night_break",
+        "kind" : "feat",
+        "reward" : 10,
+        "target" : 1,
+        "time" : "night"
+      },
+      {
+        "event" : "snowbank",
+        "id" : "snowbank_10",
+        "kind" : "counter",
+        "reward" : 10,
+        "target" : 10
+      },
+      {
+        "event" : "break",
+        "id" : "rv_10",
+        "kind" : "counter",
+        "reward" : 10,
+        "spot" : "rv_roof",
+        "target" : 10
+      },
+      {
+        "event" : "break",
+        "id" : "plastic_break",
+        "kind" : "feat",
+        "reward" : 20,
+        "table" : "heavy_plastic",
+        "target" : 1
+      },
+      {
+        "event" : "break",
+        "id" : "fog_5",
+        "kind" : "counter",
+        "reward" : 10,
+        "target" : 5,
+        "weather" : "fog"
+      },
+      {
+        "event" : "combo",
+        "id" : "both_tables",
+        "kind" : "feat",
+        "reward" : 20,
+        "table" : "double_stack",
+        "target" : 1
+      },
+      {
+        "event" : "break",
+        "id" : "bus_break",
+        "kind" : "feat",
+        "reward" : 10,
+        "spot" : "school_bus",
+        "target" : 1
+      },
+      {
+        "event" : "streak",
+        "id" : "streak_10",
+        "kind" : "feat",
+        "reward" : 20,
+        "target" : 10
+      },
+      {
+        "event" : "break",
+        "id" : "lake_effect_5",
+        "kind" : "counter",
+        "reward" : 20,
+        "target" : 5,
+        "weather" : "lake_effect"
+      },
+      {
+        "event" : "score",
+        "id" : "score_5000",
+        "kind" : "feat",
+        "reward" : 20,
+        "target" : 5000
+      }
+    ],
+    "challengeSlots" : 1,
+    "cosmetics" : [
+      {
+        "id" : "knit_pom",
+        "isDefault" : true,
+        "slot" : "hat"
+      },
+      {
+        "id" : "trapper",
+        "slot" : "hat"
+      },
+      {
+        "id" : "hard_hat",
+        "slot" : "hat"
+      },
+      {
+        "id" : "chef_hat",
+        "slot" : "hat"
+      },
+      {
+        "id" : "gold_crown",
+        "slot" : "hat"
+      },
+      {
+        "id" : "royal_jersey",
+        "isDefault" : true,
+        "slot" : "jersey"
+      },
+      {
+        "id" : "away_jersey",
+        "slot" : "jersey"
+      },
+      {
+        "id" : "gold_jersey",
+        "slot" : "jersey"
+      },
+      {
+        "id" : "plain_face",
+        "isDefault" : true,
+        "slot" : "face"
+      },
+      {
+        "id" : "soot_face",
+        "slot" : "face"
+      },
+      {
+        "id" : "fire_paint",
+        "slot" : "face"
+      }
+    ],
+    "fire" : {
+      "embers" : 40,
+      "emberSpeedPx" : 110,
+      "frameSeconds" : 0.12,
+      "smokeRate" : 8,
+      "smokeSeconds" : 4
+    },
+    "gold" : {
+      "sparklePauseSeconds" : 0.5,
+      "sparkleSeconds" : 0.14999999999999999
+    },
+    "grayBox" : {
+      "flipSpin" : 8,
+      "halfSpin" : 5,
+      "planks" : 4,
+      "plankSplay" : 4,
+      "resetDelaySeconds" : 2,
+      "sauceSplat" : 14,
+      "tableBounce" : 0.40000000000000002,
+      "tableFriction" : 0.20000000000000001,
+      "tableHeightPx" : 13,
+      "tableWidthPx" : 44,
+      "tableX" : 230,
+      "throughSpeedKept" : 0.59999999999999998
+    },
+    "heat" : [
+      {
+        "id" : "mild",
+        "mult" : 1,
+        "wobbleDeg" : 0
+      },
+      {
+        "id" : "medium",
+        "mult" : 1.2,
+        "wobbleDeg" : 3
+      },
+      {
+        "id" : "hot",
+        "mult" : 1.5,
+        "wobbleDeg" : 6
+      },
+      {
+        "id" : "atomic",
+        "mult" : 2,
+        "wobbleDeg" : 10
+      }
+    ],
+    "juice" : {
+      "fullForce" : 300,
+      "hitstopSeconds" : 0.080000000000000002,
+      "shakeMaxPx" : 4,
+      "shakeSeconds" : 0.34999999999999998,
+      "snowPuff" : 10,
+      "snowPuffSpeedPx" : 25,
+      "splinters" : 24,
+      "splinterSpeedPx" : 70
+    },
+    "launch" : {
+      "maxDragPx" : 60,
+      "maxSpeedMps" : 13.5,
+      "minDragPx" : 6,
+      "previewFraction" : 0.33300000000000002
+    },
+    "lot" : {
+      "carChance" : 0.65000000000000002,
+      "cheerHopSeconds" : 0.14999999999999999,
+      "horizonY" : 68,
+      "lampY" : 140,
+      "nearCrowdX" : [
+        138,
+        156,
+        176
+      ],
+      "nearCrowdY" : 28,
+      "parkingRows" : [
+        0,
+        13,
+        26
+      ],
+      "parkingSpacing" : 36,
+      "stadiumHeight" : 40,
+      "stadiumX" : 150,
+      "towerX" : [
+        196,
+        300
+      ]
+    },
+    "modifierChance" : 0.34999999999999998,
+    "physics" : {
+      "gravityMps2" : 9.8000000000000007,
+      "pixelsPerMeter" : 17
+    },
+    "ragdoll" : {
+      "flatWithinDeg" : 35,
+      "hipBackDeg" : 40,
+      "hipForwardDeg" : 110,
+      "launchSpin" : 6,
+      "maxFlightSeconds" : 6,
+      "neckLimitDeg" : 35,
+      "partLanding" : {
+        "arm" : "elbow",
+        "head" : "side",
+        "leg" : "feet"
+      },
+      "shoulderLimitDeg" : 160,
+      "steer" : {
+        "armDeg" : 0,
+        "damping" : 6,
+        "strength" : 18,
+        "torsoDeg" : -100
+      }
+    },
+    "rare" : [
+      {
+        "id" : "plow_drive_by",
+        "odds" : 0.029999999999999999
+      },
+      {
+        "id" : "superfan",
+        "odds" : 0.029999999999999999
+      },
+      {
+        "id" : "grill_flare",
+        "odds" : 0.02
+      },
+      {
+        "goldTable" : true,
+        "id" : "gold_table",
+        "odds" : 0.01
+      }
+    ],
+    "rareChance" : 0.089999999999999997,
+    "rareFx" : {
+      "grill" : {
+        "flareHeightPx" : 75,
+        "flareSeconds" : 0.59999999999999998,
+        "xPx" : 100
+      },
+      "plow" : {
+        "speedPx" : 28,
+        "sprayHeightPx" : 60,
+        "startPastTablePx" : 60
+      },
+      "superfan" : {
+        "behindPx" : 8,
+        "speedShare" : 0.93999999999999995
+      }
+    },
+    "replay" : {
+      "rate" : 0.5,
+      "seconds" : 4
+    },
+    "reveal" : {
+      "seconds" : 2
+    },
+    "rewards" : {
+      "feats" : [
+        {
+          "id" : "gold_crown",
+          "when" : "goldTableBreak"
+        }
+      ],
+      "start" : [
+        "step_ladder",
+        "cooler_stack",
+        "standard",
+        "clear",
+        "light_snow",
+        "day",
+        "knit_pom",
+        "royal_jersey",
+        "plain_face"
+      ],
+      "track" : [
+        {
+          "at" : 5,
+          "id" : "card_table"
+        },
+        {
+          "at" : 10,
+          "id" : "pickup_bed"
+        },
+        {
+          "at" : 15,
+          "id" : "sunset"
+        },
+        {
+          "at" : 20,
+          "id" : "trapper"
+        },
+        {
+          "at" : 26,
+          "id" : "minivan_roof"
+        },
+        {
+          "at" : 32,
+          "id" : "wind_gusts"
+        },
+        {
+          "at" : 38,
+          "id" : "pre_cracked"
+        },
+        {
+          "at" : 45,
+          "id" : "wobbly_legs"
+        },
+        {
+          "at" : 52,
+          "id" : "away_jersey"
+        },
+        {
+          "at" : 60,
+          "id" : "on_fire"
+        },
+        {
+          "at" : 68,
+          "id" : "snowplow_blade"
+        },
+        {
+          "at" : 76,
+          "id" : "freezing_rain"
+        },
+        {
+          "at" : 84,
+          "id" : "tray"
+        },
+        {
+          "at" : 92,
+          "id" : "wing_sauce"
+        },
+        {
+          "at" : 100,
+          "id" : "hard_hat"
+        },
+        {
+          "at" : 110,
+          "id" : "rv_roof"
+        },
+        {
+          "at" : 120,
+          "id" : "night"
+        },
+        {
+          "at" : 130,
+          "id" : "heavy_plastic"
+        },
+        {
+          "at" : 140,
+          "id" : "plow_drive_by"
+        },
+        {
+          "at" : 152,
+          "id" : "fog"
+        },
+        {
+          "at" : 164,
+          "id" : "soot_face"
+        },
+        {
+          "at" : 176,
+          "id" : "double_stack"
+        },
+        {
+          "at" : 188,
+          "id" : "school_bus"
+        },
+        {
+          "at" : 200,
+          "id" : "chef_hat"
+        },
+        {
+          "at" : 212,
+          "id" : "grill_flare"
+        },
+        {
+          "at" : 226,
+          "id" : "lake_effect"
+        },
+        {
+          "at" : 240,
+          "id" : "superfan"
+        },
+        {
+          "at" : 255,
+          "id" : "fire_paint"
+        },
+        {
+          "at" : 270,
+          "id" : "gold_table"
+        },
+        {
+          "at" : 300,
+          "id" : "gold_jersey"
+        }
+      ]
+    },
+    "score" : {
+      "bounce" : 150,
+      "breakBonus" : 500,
+      "combo" : 500,
+      "distancePerM" : 10,
+      "flip" : 100,
+      "forcePoints" : 2,
+      "snowbank" : 50
+    },
+    "slowMotion" : {
+      "leadSeconds" : 0.5,
+      "speed" : 0.25
+    },
+    "smash" : {
+      "forcePerMps" : 29.5
+    },
+    "snowbank" : {
+      "gapPx" : 6,
+      "heightPx" : 24,
+      "kickSeconds" : 0.25,
+      "puff" : 30,
+      "widthPx" : 84
+    },
+    "sound" : {
+      "volume" : 0.69999999999999996
+    },
+    "spotFactor" : [
+      {
+        "factor" : 1,
+        "fromCenter" : 0
+      },
+      {
+        "factor" : 1.6000000000000001,
+        "fromCenter" : 0.29999999999999999
+      },
+      {
+        "factor" : 3,
+        "fromCenter" : 0.59999999999999998
+      },
+      {
+        "fromCenter" : 0.90000000000000002,
+        "result" : "flip"
+      }
+    ],
+    "spots" : [
+      {
+        "heightM" : 1.8,
+        "id" : "step_ladder",
+        "mult" : 1
+      },
+      {
+        "heightM" : 2.2000000000000002,
+        "id" : "pickup_bed",
+        "mult" : 1
+      },
+      {
+        "aimWobbleDeg" : 6,
+        "heightM" : 1.6000000000000001,
+        "id" : "cooler_stack",
+        "mult" : 1.1000000000000001,
+        "toppleChance" : 0.5
+      },
+      {
+        "heightM" : 2.3999999999999999,
+        "id" : "minivan_roof",
+        "mult" : 1.2,
+        "speedBoost" : 0.059999999999999998
+      },
+      {
+        "addLaunchDeg" : 8,
+        "heightM" : 2.3999999999999999,
+        "id" : "snowplow_blade",
+        "mult" : 1.3
+      },
+      {
+        "heightM" : 3,
+        "id" : "rv_roof",
+        "mult" : 1.3999999999999999
+      },
+      {
+        "heightM" : 3.2000000000000002,
+        "id" : "school_bus",
+        "mult" : 1.5
+      }
+    ],
+    "tables" : [
+      {
+        "id" : "standard",
+        "mult" : 1,
+        "strength" : 100,
+        "targetBreakRate" : [
+          0.59999999999999998,
+          0.69999999999999996
+        ]
+      },
+      {
+        "id" : "heavy_plastic",
+        "mult" : 1.8,
+        "strength" : 180,
+        "targetBreakRate" : [
+          0.25,
+          0.34999999999999998
+        ]
+      },
+      {
+        "id" : "pre_cracked",
+        "mult" : 0.80000000000000004,
+        "strength" : 60
+      },
+      {
+        "folds" : true,
+        "id" : "card_table",
+        "mult" : 0.69999999999999996,
+        "strength" : 20
+      },
+      {
+        "id" : "double_stack",
+        "mult" : 1.5,
+        "stack" : 2,
+        "strength" : 100
+      },
+      {
+        "id" : "on_fire",
+        "mult" : 2,
+        "onFire" : true,
+        "strength" : 100
+      },
+      {
+        "friction" : 0,
+        "id" : "wing_sauce",
+        "mult" : 1.3,
+        "strength" : 100
+      },
+      {
+        "id" : "wobbly_legs",
+        "mult" : 1.2,
+        "nearMissPx" : 14,
+        "strength" : 100,
+        "swayPx" : 1
+      }
+    ],
+    "timeOfDay" : [
+      {
+        "id" : "day",
+        "odds" : 0.55000000000000004
+      },
+      {
+        "id" : "sunset",
+        "odds" : 0.25,
+        "onlyIn" : [
+          "clear"
+        ]
+      },
+      {
+        "id" : "night",
+        "odds" : 0.20000000000000001
+      }
+    ],
+    "tray" : {
+      "carryKept" : 0.29999999999999999,
+      "chance" : 0.029999999999999999,
+      "flipShare" : 0.5,
+      "sauceReachPx" : 8,
+      "scatterPx" : 50,
+      "spin" : 12,
+      "throwUpPx" : [
+        60,
+        140
+      ]
+    },
+    "weather" : [
+      {
+        "id" : "clear",
+        "mult" : 1,
+        "odds" : 0.38
+      },
+      {
+        "id" : "light_snow",
+        "mult" : 1.1000000000000001,
+        "odds" : 0.25,
+        "snowRate" : 25
+      },
+      {
+        "id" : "wind_gusts",
+        "mult" : 1.3,
+        "odds" : 0.12,
+        "windMph" : [
+          8,
+          20
+        ]
+      },
+      {
+        "aimWobbleDeg" : 10,
+        "id" : "freezing_rain",
+        "mult" : 1.3999999999999999,
+        "odds" : 0.10000000000000001,
+        "rainRate" : 90
+      },
+      {
+        "chunkRate" : 36,
+        "id" : "lake_effect",
+        "mult" : 1.5,
+        "murky" : true,
+        "odds" : 0.080000000000000002,
+        "snowRate" : 90,
+        "windMph" : [
+          4,
+          10
+        ]
+      },
+      {
+        "fogRevealAt" : 0.5,
+        "hazeColor" : "DAY3",
+        "id" : "fog",
+        "mult" : 1.3,
+        "murky" : true,
+        "nightHazeColor" : "STAND_L",
+        "odds" : 0.070000000000000007
+      }
+    ],
+    "weatherFx" : {
+      "gustPeriodSeconds" : 1.5,
+      "gustVariation" : 0.29999999999999999,
+      "windAccelPerMph" : 0.080000000000000002,
+      "wobbleHz" : 0.80000000000000004
+    },
+    "wings" : {
+      "aimAboveTablePx" : 8,
+      "allBonus" : 250,
+      "arcFrom" : 0.20000000000000001,
+      "arcTo" : 0.80000000000000004,
+      "breakMargin" : 1.1499999999999999,
+      "count" : 5,
+      "each" : 50,
+      "minRiseM" : 3,
+      "pickupRadiusPx" : 5,
+      "planLanding" : "side"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --red: #f00;
+  color-scheme: dark;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body,
+#game {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+#stage-wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#stage {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#words,
+#table-arrow,
+#again,
+#error {
+  position: absolute;
+  z-index: 1;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+#words {
+  top: max(14px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  color: var(--paper);
+  font-size: 18px;
+  line-height: 1.25;
+  pointer-events: none;
+  text-shadow:
+    2px 0 var(--ink),
+    -2px 0 var(--ink),
+    0 2px var(--ink),
+    0 -2px var(--ink);
+}
+
+#table-arrow {
+  right: max(8px, env(safe-area-inset-right));
+  top: 47%;
+  padding: 4px;
+  color: var(--paper);
+  background: var(--red);
+  border: 2px solid var(--ink);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#again {
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 112px;
+  padding: 12px 20px;
+  color: var(--paper);
+  background: var(--ink);
+  border: 3px solid var(--paper);
+  border-radius: 0;
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#again:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+#error {
+  left: 24px;
+  right: 24px;
+  color: var(--paper);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #again {
+    transition: none;
+  }
+}
