@@ -25,9 +25,25 @@ const PART_OF = {
 };
 const radians = (degrees) => (degrees * Math.PI) / 180;
 
+/**
+ * The lot's physics: the ground, the vehicle the fan jumps from (solid from
+ * the start, a box from `solid[0]` to `solid[1]` with its top `heightM` meters
+ * up), the table, and the six-part fan standing on the vehicle.
+ *
+ * `onContact(hit)` reports the first touch of the table or ground mid-step;
+ * `onPuff(point)` the first touch of the ground at all.
+ */
 export function createRagdollWorld(
   pl,
-  { tuning, config, heightM = 1.8, platformX = 40, onContact = () => {} },
+  {
+    tuning,
+    config,
+    heightM = 1.8,
+    platformX = 40,
+    solid = [32, 48],
+    onContact = () => {},
+    onPuff = () => {},
+  },
 ) {
   const scale = config.scale;
   const ppm = tuning.physics.pixelsPerMeter;
@@ -48,11 +64,17 @@ export function createRagdollWorld(
   });
 
   const surface = Math.round(heightM * ppm);
+  const [left, right] = solid;
   const platformBody = world.createBody({
     position: vector(platformX, surface / 2),
   });
   platformBody.createFixture({
-    shape: pl.Box(8 / scale, surface / 2 / scale),
+    shape: pl.Box(
+      (right - left) / 2 / scale,
+      surface / 2 / scale,
+      vector((left + right) / 2 - platformX, 0),
+      0,
+    ),
     friction: 0.2,
     restitution: 0.2,
     filterCategoryBits: CATEGORY.platform,
@@ -71,7 +93,7 @@ export function createRagdollWorld(
 
   const hipY = surface + 12;
   const parts = {};
-  const fanMask = CATEGORY.ground | CATEGORY.table;
+  const fanMask = CATEGORY.ground | CATEGORY.table | CATEGORY.platform;
   for (const [name, width, height, x, y] of PART_SPECS) {
     const body = world.createBody({
       type: "static",
@@ -127,6 +149,7 @@ export function createRagdollWorld(
   }
   const standingCenter = { x: massX / area, y: massY / area };
 
+  let puffed = false;
   world.on("begin-contact", (contact) => {
     let fanFixture = contact.getFixtureA();
     let otherFixture = contact.getFixtureB();
@@ -138,10 +161,16 @@ export function createRagdollWorld(
     if (category !== CATEGORY.table && category !== CATEGORY.ground) return;
     const manifold = contact.getWorldManifold();
     const point = manifold?.points[0] ?? fanFixture.getBody().getWorldCenter();
+    const where = { x: point.x * scale, y: point.y * scale };
+    if (category === CATEGORY.ground && !puffed) {
+      // The snow puffs once, wherever he first touches the ground.
+      puffed = true;
+      onPuff(where);
+    }
     onContact({
       onTable: category === CATEGORY.table,
       part: PART_OF[fanFixture.getBody().partName],
-      point: { x: point.x * scale, y: point.y * scale },
+      point: where,
       separations: manifold?.separations.map((gap) => gap * scale) ?? [],
     });
   });
@@ -222,31 +251,27 @@ export function createRagdollWorld(
     }
   }
 
-  let ladderEnabled = false;
   function aabb(body) {
     return body.getFixtureList().getAABB(0);
   }
-  function updateLadderContact() {
-    if (ladderEnabled) return;
-    const ladder = aabb(platformBody);
-    const clear = partList.every((body) => {
-      const bounds = aabb(body);
-      return (
-        bounds.lowerBound.x > ladder.upperBound.x ||
-        bounds.upperBound.x < ladder.lowerBound.x ||
-        bounds.lowerBound.y > ladder.upperBound.y ||
-        bounds.upperBound.y < ladder.lowerBound.y
-      );
-    });
-    if (!clear) return;
-    ladderEnabled = true;
+
+  /** Gravity with a sideways part, the wind, in pixels a second a second. */
+  function setWind(accel) {
+    world.setGravity(pl.Vec2(accel / scale, -gravityPx / scale));
+  }
+
+  /** Stops him where he stands: the fan planted in the snowbank. */
+  function freeze() {
     for (const body of partList) {
-      body.getFixtureList().setFilterData({
-        categoryBits: CATEGORY.fan,
-        maskBits: fanMask | CATEGORY.platform,
-        groupIndex: 0,
-      });
+      body.setLinearVelocity(vector(0, 0));
+      body.setAngularVelocity(0);
+      body.setType("static");
     }
+  }
+
+  function headPosition() {
+    const head = parts.head.getPosition();
+    return { x: head.x * scale, y: head.y * scale };
   }
 
   function lowestPoint() {
@@ -429,15 +454,14 @@ export function createRagdollWorld(
     centerOfMass,
     meanVelocity,
     steer,
-    updateLadderContact,
+    setWind,
+    freeze,
+    headPosition,
     lowestPoint,
     jointSeparation,
     jointLimitExcess,
     breakTable,
     flipTable,
-    get ladderEnabled() {
-      return ladderEnabled;
-    },
   };
   return api;
 }
