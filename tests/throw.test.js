@@ -433,3 +433,31 @@ test("the page reads launch, hit, resume and the first ground touch from one lis
     1,
   );
 });
+
+test("the hit says how hard it was, and whether it came down on the table", () => {
+  let seed = 0;
+  let onTable = null;
+  do {
+    seed += 1;
+    onTable = new ThrowSimulation(planck, { ...options, seed, breaking: true });
+    onTable.launchIdeal(1);
+    run(onTable);
+  } while (
+    !(onTable.result?.result === "break" && !onTable.stuck) &&
+    seed < 60
+  );
+  assert.ok(seed < 60, "no seed broke the table and stayed out of the bank");
+  const hit = onTable.events.find((event) => event.type === "hit");
+  assert.equal(hit.onTable, true);
+  assert.ok(hit.force >= 100, `force ${hit.force}`);
+  assert.equal(hit.force, onTable.result.force);
+
+  // Thrown backwards off the ladder, he comes down on the ground: no table.
+  const ground = new ThrowSimulation(planck, { ...options, seed: 1 });
+  ground.launch({ x: -60, y: 20 });
+  run(ground);
+  const miss = ground.events.find((event) => event.type === "hit");
+  assert.equal(miss?.verdict, "miss");
+  assert.equal(miss.onTable, false);
+  assert.equal(typeof miss.force, "number");
+});

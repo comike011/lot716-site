@@ -47,7 +47,8 @@ export class Game {
     this.scene = null;
     this.simulation = null;
     this.sound = true;
-    /** Ticks spent on the current screen, and seconds since the scene began. */
+    /** Ticks spent on the current screen, and the scene's own seconds, which
+     * run from the moment it begins. */
     this.ticks = 0;
     this.clock = 0;
     /** What the page reacts to; the page empties it every frame. */
@@ -171,8 +172,10 @@ export class Game {
   /** One sixtieth of a second. */
   tick() {
     this.ticks += 1;
-    if (this.screen === "title") return;
+    // The scene's time runs from the moment it begins, thrown or not: the snow
+    // falls and the flames flicker while he waits on his vehicle.
     this.clock += TICK;
+    if (this.screen === "title") return;
     const simulation = this.simulation;
     if (!simulation.launched) return;
     simulation.tick();

@@ -54,6 +54,8 @@ export class Pixels {
     const top = Math.max(0, y);
     const right = Math.min(this.width, x + width);
     const bottom = Math.min(this.height, y + height);
+    // Wholly outside: fill() would read an end below its start as the far end.
+    if (right <= left || bottom <= top) return;
     for (let row = top; row < bottom; row += 1)
       this.data.fill(fill, row * this.width + left, row * this.width + right);
   }

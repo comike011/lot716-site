@@ -8,11 +8,12 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { cameraX, stage } from "../js/camera.js";
 import { drawLot } from "../js/draw.js";
+import { Effects, listen } from "../js/fx.js";
 import { Game, LOCK_SECONDS } from "../js/game.js";
+import { paintStage } from "../js/paint.js";
 import { Art, Pixels, color } from "../js/pixels.js";
 import { aimPreview, launchVelocity } from "../js/rules/aim.js";
 import { idealArc } from "../js/rules/arc.js";
-import { drawScreen, layout, tableOffScreen } from "../js/screens.js";
 import { seededRandom } from "../js/throw.js";
 import { readPng, writePng } from "./png.js";
 
@@ -139,6 +140,51 @@ const TICK = 1 / 60;
 
 const require = createRequire(import.meta.url);
 
+/**
+ * The drag that throws at the table if nothing disturbs it: pulled back from
+ * where he stands, along the ideal throw's start, as far as the launch rules
+ * let. What comes back is the aim as drawLot draws it, with its velocity.
+ */
+export function idealDrag(
+  simulation,
+  tuning,
+  from = simulation.centerOfMass(),
+) {
+  const box = tuning.grayBox;
+  const arc = idealArc({
+    startX: from.x,
+    startY: from.y,
+    targetX: box.tableX,
+    targetY: box.tableHeightPx,
+    apexRise: 3 * tuning.physics.pixelsPerMeter,
+    gravity: simulation.ragdoll.gravityPx,
+    wind: simulation.steadyWind(),
+  });
+  const speed = Math.hypot(arc.velocityX, arc.velocityY);
+  // The drag that throws at this speed, as far as the launch rules allow.
+  const length =
+    Math.min(
+      1,
+      speed / (tuning.launch.maxSpeedMps * tuning.physics.pixelsPerMeter),
+    ) * tuning.launch.maxDragPx;
+  const to = {
+    x: from.x - (arc.velocityX / speed) * length,
+    y: from.y - (arc.velocityY / speed) * length,
+  };
+  const velocity = launchVelocity(from, to, tuning);
+  return {
+    from,
+    to,
+    velocity,
+    dots: aimPreview(from, velocity, {
+      gravity: simulation.ragdoll.gravityPx,
+      groundY: 0,
+      fraction: tuning.launch.previewFraction,
+      count: 12,
+    }),
+  };
+}
+
 /** A game of the demo in progress on one stage, with the page's camera. */
 class Take {
   constructor(view) {
@@ -158,6 +204,11 @@ class Take {
       random: seededRandom(2),
     });
     this.camera = this.follow();
+    this.fx = new Effects({
+      tuning: data.tuning,
+      colors: data.colors,
+      random: seededRandom(3),
+    });
   }
 
   /** The camera for this tick: where the page would have it by now. A throw
@@ -182,6 +233,7 @@ class Take {
   step(seconds) {
     for (let tick = 0; tick < Math.round(seconds / TICK); tick += 1) {
       this.game.tick();
+      listen(this.fx, this.game);
       this.camera = this.follow();
     }
   }
@@ -193,42 +245,7 @@ class Take {
 
   /** A drag under way, pulled back the way a throw at the table starts. */
   drag() {
-    const { tuning } = this.data;
-    const simulation = this.game.simulation;
-    const from = simulation.centerOfMass();
-    const box = tuning.grayBox;
-    const arc = idealArc({
-      startX: from.x,
-      startY: from.y,
-      targetX: box.tableX,
-      targetY: box.tableHeightPx,
-      apexRise: 3 * tuning.physics.pixelsPerMeter,
-      gravity: simulation.ragdoll.gravityPx,
-      wind: simulation.steadyWind(),
-    });
-    const speed = Math.hypot(arc.velocityX, arc.velocityY);
-    // The drag that throws at this speed, as far as the launch rules allow.
-    const length =
-      Math.min(
-        1,
-        speed / (tuning.launch.maxSpeedMps * tuning.physics.pixelsPerMeter),
-      ) * tuning.launch.maxDragPx;
-    const to = {
-      x: from.x - (arc.velocityX / speed) * length,
-      y: from.y - (arc.velocityY / speed) * length,
-    };
-    const velocity = launchVelocity(from, to, tuning);
-    return {
-      from,
-      to,
-      velocity,
-      dots: aimPreview(from, velocity, {
-        gravity: simulation.ragdoll.gravityPx,
-        groundY: 0,
-        fraction: tuning.launch.previewFraction,
-        count: 12,
-      }),
-    };
+    return idealDrag(this.game.simulation, this.data.tuning);
   }
 
   /** The stage as the page would paint it this frame, at device resolution. */
@@ -236,24 +253,15 @@ class Take {
     const { view, game } = this;
     // The page moves the camera every frame, not only every tick.
     this.camera = this.follow();
-    const left = view.upright ? this.camera - view.ox : this.camera;
     const pixels = new Pixels(view.width, view.height);
-    const overlay = { ...game.overlay(), data: this.data };
-    const box = this.data.tuning.grayBox;
-    drawLot(pixels, {
+    paintStage(pixels, {
+      view,
       art: this.art,
-      ...game.lot(),
-      tuning: this.data.tuning,
-      colors: this.data.colors,
-      camera: left,
-      ground: view.groundY,
-      time: game.clock,
+      game,
+      effects: this.fx,
+      data: this.data,
+      camera: view.upright ? this.camera - view.ox : this.camera,
       aim,
-    });
-    drawScreen(pixels, {
-      ...overlay,
-      layout: layout(view, overlay),
-      arrow: tableOffScreen(view, left, box.tableX - box.tableWidthPx / 2),
     });
     return pixels.scaled(view.scale);
   }

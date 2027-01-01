@@ -23,7 +23,8 @@ export function seededRandom(seed = 1) {
  *
  * `events` collects what the page reacts to; the page empties it every frame:
  *   { type: "launch" }
- *   { type: "hit", verdict, point, velocity }    the first touch of table or ground
+ *   { type: "hit", verdict, point, velocity, force, onTable }
+ *                              the first touch of table or ground
  *   { type: "resume" }                           the hit pause has ended
  *   { type: "puff", point }                      the first touch of the ground
  *   { type: "plant", x, surface, at }            he stuck in the snowbank
@@ -314,6 +315,8 @@ export class ThrowSimulation {
       verdict: verdict.result,
       point: hit.point,
       velocity: hit.velocity,
+      force: verdict.force,
+      onTable: hit.onTable,
     });
   }
 

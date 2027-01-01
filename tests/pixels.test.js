@@ -82,6 +82,29 @@ test("clear fills the whole buffer and rect clips at the edges", () => {
   );
 });
 
+test("a rectangle wholly off an edge draws nothing", () => {
+  // Snow falls over the whole lot, and the camera often leaves some of it
+  // off the left: a square there must not touch a single pixel.
+  const red = color("#ff0000");
+  for (const [x, y] of [
+    // The first row is where it went wrong: a fill that starts at 0 and is
+    // told to end below it runs to the far end instead of nowhere.
+    [-3, 0],
+    [-3, 1],
+    [6, 0],
+    [6, 1],
+    [1, -3],
+    [1, 6],
+  ]) {
+    const pixels = new Pixels(4, 4);
+    pixels.rect(x, y, 2, 2, red);
+    assert.ok(
+      pixels.data.every((value) => value === 0),
+      `a 2x2 at ${x}, ${y} on a 4x4 painted something`,
+    );
+  }
+});
+
 test("blit skips clear pixels and clips on every side", () => {
   const pixels = new Pixels(5, 4);
   pixels.clear(RED);

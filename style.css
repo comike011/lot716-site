@@ -1,7 +1,7 @@
 :root {
-  --ink: #000;
-  --paper: #fff;
-  --red: #f00;
+  --ink: #0d0b14;
+  --paper: #f4f4f0;
+  --gold: #facc3c;
   color-scheme: dark;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -15,100 +15,103 @@
 }
 
 html,
-body,
-#game {
-  width: 100%;
-  height: 100%;
+body {
   margin: 0;
-  overflow: hidden;
   background: var(--ink);
+  color: var(--paper);
 }
 
-#stage-wrap {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* From PLAY until the ending, a thumb on the lot never scrolls the page. */
+body.playing {
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.playing #more,
+body.playing footer {
+  display: none;
+}
+
+/* Only seen if the game is slow to load or can't. */
+#wait {
+  position: absolute;
+  max-width: 24em;
+  margin: 40vh 24px 0;
+  text-align: center;
+  animation: wait 1.5s steps(1);
+}
+
+@keyframes wait {
+  from {
+    visibility: hidden;
+  }
+}
+
+#game.ready #wait {
+  display: none;
+}
+
+#game {
+  height: 100vh;
+  height: 100svh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
 }
 
 #stage {
-  display: block;
-  flex: none;
-  image-rendering: pixelated;
-  touch-action: none;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  visibility: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-#words,
-#table-arrow,
-#again,
-#error {
+#game.ready #stage {
+  visibility: visible;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Only a throw that is waiting to be made takes the whole gesture. */
+#game[data-screen="ready"] canvas {
+  touch-action: none;
+}
+
+/* The buttons are drawn on the canvas; these sit over them to be pressed. */
+#controls > * {
   position: absolute;
-  z-index: 1;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-align: center;
-}
-
-#words {
-  top: max(14px, env(safe-area-inset-top));
-  left: 12px;
-  right: 12px;
-  color: var(--paper);
-  font-size: 18px;
-  line-height: 1.25;
-  pointer-events: none;
-  text-shadow:
-    2px 0 var(--ink),
-    -2px 0 var(--ink),
-    0 2px var(--ink),
-    0 -2px var(--ink);
-}
-
-#table-arrow {
-  right: max(8px, env(safe-area-inset-right));
-  top: 47%;
-  padding: 4px;
-  color: var(--paper);
-  background: var(--red);
-  border: 2px solid var(--ink);
-  font-size: 14px;
-  pointer-events: none;
-}
-
-#again {
-  bottom: max(24px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 112px;
-  padding: 12px 20px;
-  color: var(--paper);
-  background: var(--ink);
-  border: 3px solid var(--paper);
-  border-radius: 0;
-  font: inherit;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-#again:focus-visible {
-  outline: 3px solid var(--red);
-  outline-offset: 3px;
-}
-
-#error {
-  left: 24px;
-  right: 24px;
-  color: var(--paper);
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
   font-size: 16px;
-  line-height: 1.5;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #again {
-    transition: none;
-  }
+#controls > :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

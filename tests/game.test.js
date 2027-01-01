@@ -67,6 +67,22 @@ test("the title waits a moment, then PLAY starts at the first throw", () => {
   assert.equal(game.prompt, true, "he has not thrown yet");
 });
 
+test("the scene's clock runs from the moment a throw begins, before anything is launched", () => {
+  const game = make();
+  // Snow falls and flames flicker behind the title too.
+  advance(game, 0.5);
+  assert.ok(Math.abs(game.clock - 0.5) < 1e-9, `${game.clock} s on the title`);
+  advance(game, LOCK_SECONDS);
+  game.press("play");
+  assert.equal(game.clock, 0, "a throw starts its own clock");
+  advance(game, 1);
+  assert.equal(game.simulation.launched, false);
+  assert.ok(Math.abs(game.clock - 1) < 1e-9, `${game.clock} s while he waits`);
+  game.launch({ x: 120, y: 150 });
+  advance(game, 0.25);
+  assert.ok(Math.abs(game.clock - 1.25) < 1e-9, "and keeps running in flight");
+});
+
 test("three misses still reach the ending", () => {
   const game = begun();
   for (let number = 1; number <= 3; number += 1) {
