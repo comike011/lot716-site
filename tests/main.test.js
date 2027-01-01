@@ -570,3 +570,12 @@ test("a heading hidden while the demo is played keeps its lettering, and fits th
   assert.equal(open.game.screen, "ending");
   assert.equal(canvas().width, 565, "as large as whole pixels allow");
 });
+
+test("the atlas is asked for before the browser is told to decode it", async () => {
+  // An image that has no src yet has nothing to decode: a browser rejects,
+  // and every visitor would read that the demo could not load.
+  const page = fakePage();
+  const app = await start({ document: page.document, window: page.window });
+  assert.ok(app, "the atlas loaded");
+  assert.deepEqual(page.imageCalls, ["src", "decode"]);
+});

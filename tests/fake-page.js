@@ -321,9 +321,24 @@ export function fakePage({
       arrayBuffer: async () => read(file),
     };
   };
-  /** The atlas as an image: the real picture's pixels. */
+  /** What the page has asked of the atlas's image, in order. */
+  const imageCalls = [];
+  /**
+   * The atlas as an image: the real picture's pixels. As in a browser, it has
+   * nothing to decode until it has been asked for: decode() before src fails.
+   */
   class Image {
+    source = null;
+    set src(url) {
+      this.source = url;
+      imageCalls.push("src");
+    }
+    get src() {
+      return this.source;
+    }
     decode = async () => {
+      imageCalls.push("decode");
+      if (!this.source) throw new Error("decode() on an image with no src");
       const picture = readPng(read("assets/sprites.png"));
       this.naturalWidth = picture.width;
       this.naturalHeight = picture.height;
@@ -364,6 +379,7 @@ export function fakePage({
     window,
     fetch,
     asked,
+    imageCalls,
     settle,
     /** What has sounded so far, by name. */
     played: () => [...FakeAudio.played],

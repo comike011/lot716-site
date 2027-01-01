@@ -114,12 +114,14 @@ function image(window, url) {
   return new Promise((resolve, reject) => {
     const picture = new window.Image();
     const failed = () => reject(new Error(`could not load ${url}`));
+    // Asked for first: until it has its address, an image has nothing to
+    // decode, and a browser says so by refusing.
+    picture.src = url;
     if (picture.decode) picture.decode().then(() => resolve(picture), failed);
     else {
       picture.onload = () => resolve(picture);
       picture.onerror = failed;
     }
-    picture.src = url;
   });
 }
 
