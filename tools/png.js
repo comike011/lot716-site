@@ -82,6 +82,8 @@ const crc32 = (bytes) => {
 
 function chunk(type, body) {
   const typeBytes = Buffer.from(type, "latin1");
+  const checksum = Buffer.alloc(4);
+  checksum.writeUInt32BE(crc32(Buffer.concat([typeBytes, body])));
   return Buffer.concat([
     Buffer.from([
       body.length >>> 24,
@@ -91,11 +93,7 @@ function chunk(type, body) {
     ]),
     typeBytes,
     body,
-    Buffer.from([
-      ...[0, 8, 16, 24].map(
-        (shift) => (crc32(Buffer.concat([typeBytes, body])) >>> shift) & 255,
-      ),
-    ]),
+    checksum,
   ]);
 }
 

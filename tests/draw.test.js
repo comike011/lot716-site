@@ -4,7 +4,7 @@ import test from "node:test";
 import { debrisFrame, drawLot, skyBand } from "../js/draw.js";
 import { Pixels, pack, turned } from "../js/pixels.js";
 import { readPng, writePng } from "../tools/png.js";
-import { still } from "../tools/shot.js";
+import { screens, still } from "../tools/shot.js";
 
 const red = pack(255, 0, 0, 255),
   green = pack(0, 255, 0, 255),
@@ -46,6 +46,42 @@ test("debris snaps to the nearest of sixteen frames and wraps", () => {
 });
 
 const file = (name) => readFileSync(new URL(`../${name}`, import.meta.url));
+
+test("a written PNG is a well-formed file: every chunk carries its own checksum", () => {
+  // The format's checksum, figured the slow way, with no table and nothing
+  // shared with the writer.
+  const checksum = (bytes) => {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit += 1)
+        crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+  // The standard test vector, so the check itself is known to be right.
+  assert.equal(checksum(Buffer.from("123456789", "latin1")), 0xcbf43926);
+
+  const written = writePng(new Pixels(3, 2));
+  const types = [];
+  for (let at = 8; at < written.length;) {
+    const size = written.readUInt32BE(at);
+    const type = written.toString("latin1", at + 4, at + 8);
+    assert.equal(
+      written.readUInt32BE(at + 8 + size),
+      checksum(written.subarray(at + 4, at + 8 + size)),
+      `the ${type} chunk's checksum`,
+    );
+    types.push(type);
+    at += size + 12;
+  }
+  assert.deepEqual(types, ["IHDR", "IDAT", "IEND"]);
+  // IEND covers only its own name, so its checksum is the same in every PNG.
+  assert.equal(
+    written.subarray(written.length - 4).toString("hex"),
+    "ae426082",
+  );
+});
 
 test("a written PNG reads back as the same picture, at any whole scale", () => {
   const picture = new Pixels(3, 2);
@@ -680,7 +716,8 @@ test("particles are single solid pixels", () => {
 });
 
 test("aim dots are a 2x2 white square on a 4x4 ink one", () => {
-  const pixels = lot({ aim: { dots: [[100.5, 50.5]] } });
+  // The dots come straight from aimPreview, each on a half pixel.
+  const pixels = lot({ aim: { dots: [{ x: 100.5, y: 50.5 }] } });
   assert.equal(at(pixels, 100, 38), white);
   assert.equal(at(pixels, 101, 39), white);
   assert.equal(at(pixels, 99, 37), INK);
@@ -729,7 +766,7 @@ test("snow is drawn last, over everything, and moves with the lot", () => {
   const flake = tint(170);
   const pixels = lot(
     {
-      aim: { dots: [[10.5, 6.5]] },
+      aim: { dots: [{ x: 10.5, y: 6.5 }] },
       snow: [
         { x: 9, y: 5, size: 1 },
         { x: 20, y: 10, size: 2 },
@@ -764,4 +801,48 @@ test("the shake moves the whole lot by whole pixels", () => {
   assert.equal(at(pixels, 10, 74), table);
   assert.equal(at(pixels, 53, 87), table);
   assert.equal(at(pixels, 10, 73), SNOW);
+});
+
+test("every screen of the demo can be drawn as a picture at every size", () => {
+  const shots = screens();
+  const names = [...new Set(shots.map((shot) => shot.name))];
+  assert.deepEqual(names, [
+    "title",
+    "aim",
+    "flight",
+    "result",
+    "throw2",
+    "throw3",
+    "ending",
+  ]);
+  const sizes = [...new Set(shots.map((shot) => shot.size))];
+  assert.deepEqual(sizes, [
+    [390, 664, 3],
+    [390, 844, 3],
+    [375, 553, 2],
+    [844, 340, 3],
+    [1280, 720, 1],
+  ]);
+  assert.equal(shots.length, names.length * sizes.length);
+  for (const shot of shots) {
+    const [cssWidth, cssHeight, dpr] = shot.size;
+    assert.equal(shot.pixels.width % 1, 0, shot.name);
+    // A device pixel exactly: the picture fills the window, to within the
+    // rounding up of the last game pixel.
+    assert.ok(shot.pixels.width >= cssWidth * dpr);
+    assert.ok(shot.pixels.width <= cssWidth * dpr + shot.scale - 1);
+    assert.ok(shot.pixels.height >= cssHeight * dpr);
+    assert.ok(shot.pixels.height <= cssHeight * dpr + shot.scale - 1);
+  }
+  // Each picture shows its own screen.
+  const one = (name) =>
+    shots.find((shot) => shot.name === name && shot.size[1] === 844);
+  assert.equal(one("title").screen, "title");
+  assert.equal(one("aim").screen, "ready");
+  assert.equal(one("flight").screen, "flying");
+  assert.equal(one("result").screen, "card");
+  assert.match(one("result").card.headline, /BREAK/);
+  assert.equal(one("throw2").scene, "pickup");
+  assert.equal(one("throw3").scene, "bus");
+  assert.equal(one("ending").screen, "ending");
 });

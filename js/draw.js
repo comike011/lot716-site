@@ -63,7 +63,7 @@ function plainGround(art, scene) {
  *   fan       the ragdoll: { parts: [{ name, x, y, angle }], sootHead }
  *   stuck     the fan planted in the snowbank: { x, surface, at }
  *   particles { x, y, color }
- *   aim       { dots: [[x, y]], from, to }: the arc's dots, the drag's start
+ *   aim       { dots, from, to }: the arc's dots as aimPreview lays them out
  *             and the finger on it
  *   snow      { x, y, size } white squares and { x, y, sprite } flakes
  */
@@ -226,7 +226,7 @@ export function drawLot(pixels, state) {
       square(x - 1, y - 1, 4, ink);
       square(x, y, 2, white);
     };
-    for (const [x, y] of aim.dots ?? [])
+    for (const { x, y } of aim.dots ?? [])
       dot(nearest(x - 0.5), nearest(y - 0.5));
     if (aim.from && aim.to) {
       // Gold dots follow the drag from where it began; a grip marks the finger.

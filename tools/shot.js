@@ -3,10 +3,17 @@
 //   node tools/shot.js           every screen, on five screens
 //   node tools/shot.js stills    the pictures in images/ and the share image
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { Art, Pixels, color } from "../js/pixels.js";
+import { cameraX, stage } from "../js/camera.js";
 import { drawLot } from "../js/draw.js";
+import { Game, LOCK_SECONDS } from "../js/game.js";
+import { Art, Pixels, color } from "../js/pixels.js";
+import { aimPreview, launchVelocity } from "../js/rules/aim.js";
+import { idealArc } from "../js/rules/arc.js";
+import { drawScreen, layout, tableOffScreen } from "../js/screens.js";
+import { seededRandom } from "../js/throw.js";
 import { readPng, writePng } from "./png.js";
 
 const root = new URL("../", import.meta.url);
@@ -120,6 +127,212 @@ export function still(name) {
   return still.scale ? pixels.scaled(still.scale) : pixels;
 }
 
+/** The screens the mockups were drawn for: CSS width, height, and density. */
+const SIZES = [
+  [390, 664, 3],
+  [390, 844, 3],
+  [375, 553, 2],
+  [844, 340, 3],
+  [1280, 720, 1],
+];
+const TICK = 1 / 60;
+
+const require = createRequire(import.meta.url);
+
+/** A game of the demo in progress on one stage, with the page's camera. */
+class Take {
+  constructor(view) {
+    const { game: data, art } = loadArt();
+    const config = JSON.parse(read("demo.json"));
+    this.view = view;
+    this.data = data;
+    this.art = art;
+    this.config = config;
+    this.game = new Game({
+      planck: require("../vendor/planck/planck.min.js"),
+      tuning: data.tuning,
+      config,
+      scenes: data.scenes,
+      results: data.results,
+      labels: data.labels,
+      random: seededRandom(2),
+    });
+    this.camera = this.follow();
+  }
+
+  /** The camera for this tick: where the page would have it by now. A throw
+   * that has not been launched, the title included, is aimed from its start. */
+  follow() {
+    const { game } = this;
+    return cameraX({
+      stage: this.view,
+      mode: !game.simulation.launched
+        ? "aiming"
+        : game.outcome === null
+          ? "flight"
+          : "contact",
+      previous: this.camera,
+      fanX: game.simulation.centerOfMass().x,
+      tableX: game.tuning.grayBox.tableX,
+      platformX: 40,
+      ease: this.config.cameraEase,
+    });
+  }
+
+  step(seconds) {
+    for (let tick = 0; tick < Math.round(seconds / TICK); tick += 1) {
+      this.game.tick();
+      this.camera = this.follow();
+    }
+  }
+
+  /** Steps until `done`, or for twenty seconds. */
+  until(done) {
+    for (let tick = 0; tick < 1200 && !done(); tick += 1) this.step(TICK);
+  }
+
+  /** A drag under way, pulled back the way a throw at the table starts. */
+  drag() {
+    const { tuning } = this.data;
+    const simulation = this.game.simulation;
+    const from = simulation.centerOfMass();
+    const box = tuning.grayBox;
+    const arc = idealArc({
+      startX: from.x,
+      startY: from.y,
+      targetX: box.tableX,
+      targetY: box.tableHeightPx,
+      apexRise: 3 * tuning.physics.pixelsPerMeter,
+      gravity: simulation.ragdoll.gravityPx,
+      wind: simulation.steadyWind(),
+    });
+    const speed = Math.hypot(arc.velocityX, arc.velocityY);
+    // The drag that throws at this speed, as far as the launch rules allow.
+    const length =
+      Math.min(
+        1,
+        speed / (tuning.launch.maxSpeedMps * tuning.physics.pixelsPerMeter),
+      ) * tuning.launch.maxDragPx;
+    const to = {
+      x: from.x - (arc.velocityX / speed) * length,
+      y: from.y - (arc.velocityY / speed) * length,
+    };
+    const velocity = launchVelocity(from, to, tuning);
+    return {
+      from,
+      to,
+      velocity,
+      dots: aimPreview(from, velocity, {
+        gravity: simulation.ragdoll.gravityPx,
+        groundY: 0,
+        fraction: tuning.launch.previewFraction,
+        count: 12,
+      }),
+    };
+  }
+
+  /** The stage as the page would paint it this frame, at device resolution. */
+  frame(aim = null) {
+    const { view, game } = this;
+    // The page moves the camera every frame, not only every tick.
+    this.camera = this.follow();
+    const left = view.upright ? this.camera - view.ox : this.camera;
+    const pixels = new Pixels(view.width, view.height);
+    const overlay = { ...game.overlay(), data: this.data };
+    const box = this.data.tuning.grayBox;
+    drawLot(pixels, {
+      art: this.art,
+      ...game.lot(),
+      tuning: this.data.tuning,
+      colors: this.data.colors,
+      camera: left,
+      ground: view.groundY,
+      time: game.clock,
+      aim,
+    });
+    drawScreen(pixels, {
+      ...overlay,
+      layout: layout(view, overlay),
+      arrow: tableOffScreen(view, left, box.tableX - box.tableWidthPx / 2),
+    });
+    return pixels.scaled(view.scale);
+  }
+}
+
+/**
+ * The seven screens the mockups show, played from one seed: title, aim,
+ * flight, result, throw 2, throw 3 and ending, each on every size in `sizes`
+ * (CSS width, height and density), which default to the mockups' five.
+ */
+export function screens(sizes = SIZES) {
+  const config = JSON.parse(read("demo.json"));
+  const shots = [];
+  for (const size of sizes) {
+    const [width, height, dpr] = size;
+    const view = stage(width, height, dpr, config.stage);
+    const take = new Take(view);
+    const snap = (name, aim = null) =>
+      shots.push({
+        name,
+        size,
+        scale: view.scale,
+        screen: take.game.screen,
+        scene: take.game.scene.id,
+        card: take.game.card,
+        pixels: take.frame(aim),
+      });
+    /** Gets past a screen's short wait for presses. */
+    const settle = () => take.step(LOCK_SECONDS);
+    /** Lets go of the drag under way and plays the throw to its card. */
+    const throwIt = () => {
+      take.game.launch(take.drag().velocity);
+      take.step(TICK);
+      take.until(() => take.game.screen === "card");
+    };
+
+    snap("title");
+    settle();
+    take.game.press("play");
+    snap("aim", take.drag());
+    take.game.launch(take.drag().velocity);
+    take.until(() => take.game.simulation.centerOfMass().x > 150);
+    snap("flight");
+    take.until(() => take.game.screen === "card");
+    snap("result");
+    settle();
+    take.game.press("next");
+    snap("throw2", take.drag());
+    settle();
+    throwIt();
+    settle();
+    take.game.press("next");
+    snap("throw3", take.drag());
+    settle();
+    throwIt();
+    settle();
+    take.game.press("next");
+    snap("ending");
+  }
+  return shots;
+}
+
+/** The seven screens of one size, side by side with a seam between them. */
+export function sheet(shots) {
+  const first = shots[0].pixels;
+  const seam = 2 * shots[0].scale;
+  const wide = new Pixels(
+    shots.reduce((sum, shot) => sum + shot.pixels.width + seam, seam),
+    first.height,
+  );
+  wide.clear(color(loadArt().game.colors.ink));
+  let x = seam;
+  for (const shot of shots) {
+    wide.blit(shot.pixels, x, 0);
+    x += shot.pixels.width + seam;
+  }
+  return wide;
+}
+
 function main() {
   const out = fileURLToPath(new URL("build/shots/", root));
   mkdirSync(out, { recursive: true });
@@ -127,12 +340,32 @@ function main() {
     for (const name of Object.keys(STILLS))
       writeFileSync(`${out}${name}.png`, writePng(still(name)));
     console.log(`Wrote ${Object.keys(STILLS).length} stills to ${out}`);
+    return;
   }
+  const shots = screens();
+  for (const shot of shots) {
+    const [width, height] = shot.size;
+    writeFileSync(
+      `${out}${shot.name}-${width}x${height}.png`,
+      writePng(shot.pixels),
+    );
+  }
+  for (const [width, height] of SIZES) {
+    const ofSize = shots.filter(
+      (shot) => shot.size[0] === width && shot.size[1] === height,
+    );
+    writeFileSync(
+      `${out}sheet-${width}x${height}.png`,
+      writePng(sheet(ofSize)),
+    );
+  }
+  console.log(
+    `Wrote ${shots.length} screens and ${SIZES.length} sheets to ${out}`,
+  );
 }
 
 if (
   process.argv[1] &&
-  fileURLToPath(import.meta.url) === resolve(process.argv[1]) &&
-  process.argv[2]
+  fileURLToPath(import.meta.url) === resolve(process.argv[1])
 )
   main();
