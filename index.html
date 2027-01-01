@@ -6,30 +6,128 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="robots" content="noindex" />
-    <title>Lot 716 — playable prototype</title>
+    <title>Lot 716: fling a fan through a folding table</title>
+    <meta
+      name="description"
+      content="An 8-bit ragdoll game for iPhone. Fling your fan off a school bus and through a folding table. Play three throws free."
+    />
+    <meta name="theme-color" content="#0d0b14" />
+    <link rel="canonical" href="https://lot716.app/" />
+    <link rel="icon" href="./favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lot716.app/" />
+    <meta
+      property="og:title"
+      content="Lot 716: fling a fan through a folding table"
+    />
+    <meta
+      property="og:description"
+      content="An 8-bit ragdoll game for iPhone. Fling your fan off a school bus and through a folding table. Play three throws free."
+    />
+    <meta property="og:image" content="https://lot716.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="8-bit art: a fan diving at a burning folding table while the crowd watches"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="preload" href="./assets/sprites.png" as="image" />
     <script src="./vendor/planck/planck.min.js"></script>
     <script type="module" src="./js/main.js"></script>
   </head>
   <body>
-    <main id="game" aria-label="Lot 716 ragdoll prototype">
-      <p id="wait">
-        Lot 716 is an 8-bit game for iPhone.
-        <a href="#more">About the game</a>
+    <main>
+      <h1 class="unseen">Lot 716</h1>
+      <p class="unseen">
+        An 8-bit ragdoll game for iPhone. Fling your fan off a school bus and
+        through a folding table. Play three throws free.
       </p>
-      <p id="status" class="unseen" role="status"></p>
-      <div id="stage">
-        <canvas aria-hidden="true"></canvas>
-        <div id="controls"></div>
-      </div>
+      <section id="game" aria-label="Play three throws of Lot 716">
+        <p id="wait">
+          Lot 716 is an 8-bit game for iPhone.
+          <a href="#more">About the game</a>
+        </p>
+        <p id="status" class="unseen" role="status"></p>
+        <div id="stage">
+          <canvas aria-hidden="true"></canvas>
+          <div id="controls"></div>
+        </div>
+      </section>
+      <section id="more">
+        <h2 data-pixels>The rest of the lot</h2>
+        <div class="pictures">
+          <figure>
+            <img
+              src="./images/storm.png"
+              width="240"
+              height="150"
+              loading="lazy"
+              alt="A fan on the roof of a school bus in a snowy lot at night, a crowd around a fire"
+            />
+            <figcaption>
+              <strong>No two throws alike</strong>: Lake-effect snow, wind,
+              freezing rain and fog. Tables that are cracked, double-stacked,
+              wobbly, slick with wing sauce or on fire. The tougher it is, the
+              bigger the multiplier.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="./images/sunset.png"
+              width="240"
+              height="150"
+              loading="lazy"
+              alt="A fan diving head first off a red pickup truck at sunset"
+            />
+            <figcaption>
+              <strong>Seven things to jump off</strong>: From a step ladder to a
+              school bus. Break tables to unlock vehicles, weather, hats,
+              jerseys and face paint.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="./images/dive.png"
+              width="240"
+              height="150"
+              loading="lazy"
+              alt="A fan diving head first toward a burning folding table, a snowbank beside it"
+            />
+            <figcaption>
+              <strong>More ways to show off</strong>: Wings to grab in mid-air,
+              27 challenges, instant replays, rare surprises and a leaderboard
+              for your longest streak.
+            </figcaption>
+          </figure>
+        </div>
+        <a
+          class="buy"
+          href="https://apps.apple.com/us/app/lot-716-table-smash/id6819063714"
+          >Get the game, $1.99</a
+        >
+        <p class="small">
+          For iPhone, iOS 17 or later. $1.99, once. No ads, no in-app purchases,
+          no accounts, no data collected.
+        </p>
+      </section>
     </main>
-    <section id="more">
-      <a
-        class="buy"
-        href="https://apps.apple.com/us/app/lot-716-table-smash/id6819063714"
-        >Get the game, $1.99</a
-      >
-    </section>
+    <footer>
+      <p>
+        Cartoon physics. Real tables hurt. Please don't try this at your
+        tailgate.
+      </p>
+      <p>
+        Lot 716 is an independent game, not affiliated with any team or league.
+      </p>
+      <p>
+        <a href="https://aramistudios.com/">Arami Studios</a>
+        <a href="https://aramistudios.com/privacy/">Privacy</a>
+        <a href="mailto:support@aramistudios.com">Support</a>
+      </p>
+      <p>© 2026 Arami Studios LLC</p>
+    </footer>
   </body>
 </html>

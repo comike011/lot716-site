@@ -181,10 +181,15 @@ export class Element {
 function matches(element, selector) {
   const parts = selector.trim().split(/\s+/);
   const last = parts.at(-1);
-  const tag = last.match(/^[a-z]+/i)?.[0];
+  const tag = last.match(/^[a-z][\w-]*/i)?.[0];
   const id = last.match(/#([\w-]+)/)?.[1];
   const classes = [...last.matchAll(/\.([\w-]+)/g)].map(([, name]) => name);
   if (tag && element.tagName !== tag.toUpperCase()) return false;
+  // An attribute, set or equal to a value.
+  for (const [, name, value] of last.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)) {
+    if (!(name in element.attributes)) return false;
+    if (value !== undefined && element.attributes[name] !== value) return false;
+  }
   if (id && element.id !== id) return false;
   const own = new Set(element.className.split(" ").filter(Boolean));
   if (!classes.every((name) => own.has(name))) return false;

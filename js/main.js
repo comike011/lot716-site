@@ -6,7 +6,7 @@ import { cameraX, stage } from "./camera.js";
 import { Effects, listen } from "./fx.js";
 import { Game } from "./game.js";
 import { paintStage } from "./paint.js";
-import { Art, fromRGBA, Pixels } from "./pixels.js";
+import { Art, Pixels, color, fromRGBA, textWidth } from "./pixels.js";
 import { aimPreview, launchVelocity } from "./rules/aim.js";
 import { grouped } from "./rules/score.js";
 import { controls, layout } from "./screens.js";
@@ -123,6 +123,50 @@ function image(window, url) {
   });
 }
 
+/**
+ * How many times over a line `width` game pixels wide is drawn in a column
+ * `room` pixels wide: the most that fits whole, and never more than five.
+ */
+export function headingScale(width, room) {
+  return Math.max(1, Math.min(5, Math.floor(room / width)));
+}
+
+/**
+ * Letters a heading below the game in the game's own font, in the color
+ * `fill`. A picture goes over the words; the words stay, out of sight, for
+ * whoever has the page read aloud. Asked again after a resize, it is drawn
+ * again, to fit the column it is in.
+ */
+function letterHeading(document, heading, font, fill) {
+  const words = heading.textContent.trim().toUpperCase();
+  const width = textWidth(words, font);
+  if (width <= 0) return;
+  // Hidden, as the page below is while the demo is played, it has no room: it
+  // keeps the lettering it has until it is shown again.
+  if (heading.clientWidth <= 0) return;
+  const scale = headingScale(width, heading.clientWidth);
+  let lettering = heading.querySelector("canvas");
+  if (!lettering) {
+    lettering = document.createElement("canvas");
+    lettering.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    text.className = "unseen";
+    text.textContent = heading.textContent;
+    heading.replaceChildren(lettering, text);
+  }
+  const rows = Object.values(font)[0].split("/").length;
+  lettering.width = width * scale;
+  lettering.height = rows * scale;
+  // Its height follows from the picture's own shape.
+  lettering.style.width = `${lettering.width}px`;
+  const pixels = new Pixels(lettering.width, lettering.height);
+  pixels.text(words, 0, 0, fill, { font, scale });
+  const context = lettering.getContext("2d");
+  const image = context.createImageData(pixels.width, pixels.height);
+  new Uint32Array(image.data.buffer).set(pixels.data);
+  context.putImageData(image, 0, 0);
+}
+
 /** The atlas as pixels: read back off a scratch canvas. */
 function pixelsOf(document, picture) {
   const scratch = document.createElement("canvas");
@@ -183,7 +227,7 @@ function run({ document, window, random, config, data, art }) {
   const status = document.getElementById("status");
   const store = document.querySelector(".buy").getAttribute("href");
   const body = document.querySelector("body");
-  const { tuning, colors, scenes, results, labels } = data;
+  const { tuning, colors, fonts, scenes, results, labels } = data;
   const still = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -255,6 +299,13 @@ function run({ document, window, random, config, data, art }) {
     camera = 0;
     follow();
     putControls();
+    letterHeadings();
+  }
+
+  /** The headings below the game, lettered to fit the column they are in. */
+  function letterHeadings() {
+    for (const heading of document.querySelectorAll("[data-pixels]"))
+      letterHeading(document, heading, fonts.big, color(colors.gold));
   }
 
   /** The buttons: drawn on the canvas, with real ones over them to press. */
@@ -316,11 +367,11 @@ function run({ document, window, random, config, data, art }) {
       shownScreen = game.screen;
       box.dataset.screen = game.screen;
       // From PLAY until the ending the page holds still and the rest is hidden.
-      body.classList.toggle(
-        "playing",
-        game.screen !== "title" && game.screen !== "ending",
-      );
+      const playing = game.screen !== "title" && game.screen !== "ending";
+      body.classList.toggle("playing", playing);
       putControls();
+      // Shown again, the headings are lettered for the column they now have.
+      if (!playing) letterHeadings();
     }
     const line = statusLine(game);
     if (status.textContent !== line) status.textContent = line;

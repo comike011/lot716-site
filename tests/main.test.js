@@ -3,6 +3,7 @@
 // here on a stand-in page, since no browser is at hand.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { LOCK_SECONDS } from "../js/game.js";
 import { Drag, start, statusLine, toLot } from "../js/main.js";
 import { seededRandom } from "../js/throw.js";
@@ -472,4 +473,100 @@ test("a keyboard keeps its place among the controls; a pointer's focus is left a
   const again = control(open, "Turn sound on");
   assert.equal(open.document.activeElement, again, "still on the sound button");
   assert.ok(again !== sound, "a new element, the old one being gone");
+});
+
+/** What the big pixel font draws for `words`, `scale` times over, as RGBA
+ *  bytes: worked out from the exported letter rows by hand. */
+function letteringOf(words, scale, [red, green, blue]) {
+  const { big } = JSON.parse(
+    readFileSync(new URL("../assets/game.json", import.meta.url)),
+  ).fonts;
+  // A letter is five wide with a pixel between letters; seven rows.
+  const width = (words.length * 6 - 1) * scale;
+  const bytes = new Uint8ClampedArray(width * 7 * scale * 4);
+  const drop = (at, row, column) => {
+    const from = ((row + at) * width + column) * 4;
+    bytes.set([red, green, blue, 255], from);
+  };
+  [...words].forEach((letter, at) =>
+    (big[letter] ?? "").split("/").forEach((line, y) =>
+      [...line].forEach((dot, x) => {
+        if (dot !== "X") return;
+        for (let down = 0; down < scale; down += 1)
+          for (let across = 0; across < scale; across += 1)
+            drop(down, y * scale, (at * 6 + x) * scale + across);
+      }),
+    ),
+  );
+  return bytes;
+}
+
+test("a heading below the game is lettered in the game's own font, over its words", async () => {
+  const page = fakePage();
+  const heading = page.document.getElementById("more").querySelector("h2");
+  const said = heading.textContent;
+  // The column an iPhone 15 leaves beside its margins.
+  heading.clientWidth = 350;
+  const app = await start({ document: page.document, window: page.window });
+  const [lettering, words] = heading.children;
+  assert.equal(lettering.tagName, "CANVAS");
+  assert.equal(
+    lettering.getAttribute("aria-hidden"),
+    "true",
+    "the lettering is not read aloud",
+  );
+  assert.ok(words.classList.contains("unseen"), "its words are");
+  assert.equal(words.textContent, said);
+  // 113 game pixels wide: nineteen letters and spaces, six pixels each, less
+  // one. Three times over is the most that fits whole.
+  assert.deepEqual(
+    [lettering.width, lettering.height, lettering.style.width],
+    [339, 21, "339px"],
+  );
+  assert.deepEqual(
+    [...lettering.painted.data],
+    [...letteringOf("THE REST OF THE LOT", 3, [0xfa, 0xcc, 0x3c])],
+  );
+
+  // A wide page gets it five times over; a narrow one, once.
+  heading.clientWidth = 1000;
+  app.resize();
+  const wide = heading.querySelector("canvas");
+  assert.deepEqual(
+    [wide.width, wide.height, wide.style.width],
+    [565, 35, "565px"],
+  );
+  heading.clientWidth = 80;
+  app.resize();
+  const narrow = heading.querySelector("canvas");
+  assert.deepEqual([narrow.width, narrow.height], [113, 7]);
+  assert.equal(heading.children.length, 2, "the words are not doubled");
+  assert.equal(heading.querySelector("span").textContent, said);
+});
+
+test("a heading hidden while the demo is played keeps its lettering, and fits the column again after", async () => {
+  const open = await opened();
+  const canvas = () =>
+    open.document.getElementById("more").querySelector("h2 canvas");
+  const heading = open.document.getElementById("more").querySelector("h2");
+  heading.clientWidth = 350;
+  open.app.resize();
+  assert.equal(canvas().width, 339);
+
+  // From PLAY until the ending the page below is hidden, and a hidden element
+  // has no room.
+  press(open, "Play 3 throws");
+  heading.clientWidth = 0;
+  open.app.resize();
+  assert.equal(canvas().width, 339, "not lettered again, to nothing");
+  // The page is turned sideways meanwhile: shown again at the ending, in a
+  // column twice as wide.
+  for (let thrown = 1; thrown <= 3; thrown += 1) {
+    dragIt(open).up();
+    toCard(open);
+    if (thrown === 3) heading.clientWidth = 700;
+    press(open, thrown < 3 ? "Next throw" : "Finish");
+  }
+  assert.equal(open.game.screen, "ending");
+  assert.equal(canvas().width, 565, "as large as whole pixels allow");
 });
