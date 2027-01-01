@@ -114,14 +114,24 @@ function image(window, url) {
   return new Promise((resolve, reject) => {
     const picture = new window.Image();
     const failed = () => reject(new Error(`could not load ${url}`));
+    const hasSize = () => (picture.naturalWidth ?? picture.width) > 0;
+    // decode() refused, or there is none. A browser short of memory refuses an
+    // image it has; the pixels are read back off a canvas later anyway, so
+    // what arrived is enough. What never came is a failed load.
+    const refused = () => {
+      if (picture.complete) {
+        if (hasSize()) resolve(picture);
+        else failed();
+      } else {
+        picture.onload = () => resolve(picture);
+        picture.onerror = failed;
+      }
+    };
     // Asked for first: until it has its address, an image has nothing to
     // decode, and a browser says so by refusing.
     picture.src = url;
-    if (picture.decode) picture.decode().then(() => resolve(picture), failed);
-    else {
-      picture.onload = () => resolve(picture);
-      picture.onerror = failed;
-    }
+    if (picture.decode) picture.decode().then(() => resolve(picture), refused);
+    else refused();
   });
 }
 
@@ -264,7 +274,7 @@ function run({ document, window, random, config, data, art }) {
   let shown = null;
 
   /** Where the camera is this frame: the page moves it every frame. */
-  function follow() {
+  function follow(ease = config.cameraEase) {
     const simulation = game.simulation;
     camera = cameraX({
       stage: view,
@@ -277,12 +287,13 @@ function run({ document, window, random, config, data, art }) {
       fanX: simulation.centerOfMass().x,
       tableX: tuning.grayBox.tableX,
       platformX: 40,
-      ease: config.cameraEase,
+      ease,
     });
     return camera;
   }
 
   function resize() {
+    const wasUpright = view?.upright;
     // The box the game is given, with the safe area already taken out.
     view = stage(
       document.getElementById("stage").clientWidth,
@@ -298,8 +309,9 @@ function run({ document, window, random, config, data, art }) {
     imageData = context.createImageData(view.width, view.height);
     words = new Uint32Array(imageData.data.buffer);
     drag = null;
-    camera = 0;
-    follow();
+    // A phone turned over is shown at once where it should be looking; a box
+    // that only changed shape keeps its place and goes on from there.
+    follow(wasUpright === view.upright ? config.cameraEase : 1);
     putControls();
     letterHeadings();
   }

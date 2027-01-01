@@ -269,8 +269,11 @@ export class Game {
       crowd: this.crowd,
       cheerAt: this.cheerAt,
       table: ragdoll.tableBody !== null,
+      // Each piece's frames are cut around its body's own place: the pivot
+      // it turns on, at its feet. Not its center of mass, which is up in the
+      // board: drawn there, a flipped table hangs in the air.
       debris: ragdoll.debris.map((piece) => {
-        const at = piece.body.getWorldCenter();
+        const at = piece.body.getPosition();
         return {
           kind: piece.kind,
           x: at.x * scale,

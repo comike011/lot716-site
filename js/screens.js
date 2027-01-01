@@ -158,7 +158,10 @@ function upright(view, state, fonts, labels) {
   };
 
   if (state.screen === "title") {
-    const top = Math.min(52, Math.floor((G - 104) / 2));
+    // The middle of the band above the buttons' own, and no higher than the
+    // sound button lets it sit. A window about as tall as it is wide has a
+    // band too short for that, and the title went off the top of the stage.
+    const top = Math.max(24, Math.min(52, Math.floor((G - 104) / 2)));
     laid.title = {
       ...words(labels.title, big, 4, middle, top),
       shadow: true,

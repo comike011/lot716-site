@@ -279,7 +279,8 @@ const bufferName = (buffer) =>
 /**
  * The page and what hangs off it, sized `width` by `height` CSS pixels on a
  * screen of `dpr` device pixels to one. `missing` lists files the network
- * fails to deliver; `reduced` asks for less motion.
+ * fails to deliver; `reduced` asks for less motion; `undecodable` is a browser
+ * that refuses to decode the atlas though it arrived.
  */
 export function fakePage({
   width = 390,
@@ -287,6 +288,7 @@ export function fakePage({
   dpr = 3,
   missing = [],
   reduced = false,
+  undecodable = false,
 } = {}) {
   // Each page's sounds are its own.
   FakeAudio.made = [];
@@ -329,6 +331,7 @@ export function fakePage({
    */
   class Image {
     source = null;
+    arrived = false;
     set src(url) {
       this.source = url;
       imageCalls.push("src");
@@ -336,13 +339,24 @@ export function fakePage({
     get src() {
       return this.source;
     }
+    /** True once the browser has all it will get of the image. */
+    get complete() {
+      return this.arrived;
+    }
     decode = async () => {
       imageCalls.push("decode");
       if (!this.source) throw new Error("decode() on an image with no src");
+      this.arrived = true;
+      if (missing.includes(this.source)) {
+        // Nothing came: a browser gives up, then says so.
+        queueMicrotask(() => this.onerror?.());
+        throw new Error(`no file for ${this.source}`);
+      }
       const picture = readPng(read("assets/sprites.png"));
       this.naturalWidth = picture.width;
       this.naturalHeight = picture.height;
       this.pixels = rgbaOf(picture);
+      if (undecodable) throw new Error("decoding refused");
     };
   }
 

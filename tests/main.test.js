@@ -579,3 +579,72 @@ test("the atlas is asked for before the browser is told to decode it", async () 
   assert.ok(app, "the atlas loaded");
   assert.deepEqual(page.imageCalls, ["src", "decode"]);
 });
+
+test("an atlas the browser will not decode still loads, so long as it arrived", async () => {
+  // A browser short of memory refuses to decode an image it has. Its pixels
+  // are read back off a canvas later anyway, so what arrived is enough.
+  const page = fakePage({ undecodable: true });
+  const app = await start({ document: page.document, window: page.window });
+  assert.ok(app, "the page is up");
+  // Nothing was said about it: the page waits as it always does.
+  assert.doesNotMatch(
+    page.document.getElementById("wait").textContent,
+    /could not load/,
+  );
+});
+
+test("an atlas that never arrives says so", async () => {
+  const page = fakePage({ missing: ["./assets/sprites.png"] });
+  const app = await start({ document: page.document, window: page.window });
+  assert.equal(app, null, "there is no game to drive");
+  assert.match(
+    page.document.getElementById("wait").textContent,
+    /could not load/,
+  );
+});
+
+test("a phone turned in mid-throw keeps the throw in view, and a window that only changes shape keeps its place", async () => {
+  const open = await opened();
+  const stage = open.document.getElementById("stage");
+  const shape = (width, height) => {
+    stage.clientWidth = width;
+    stage.clientHeight = height;
+    open.app.resize();
+  };
+  const sees = (what) => {
+    const { width } = open.app.view();
+    const left = open.app.left();
+    const x = what().x;
+    return x >= left && x <= left + width;
+  };
+  press(open, "Play 3 throws");
+  dragIt(open).up();
+  // Just after the hit, and with the camera where it comes to rest.
+  for (let i = 0; i < 100 && open.game.outcome === null; i += 1)
+    open.app.advance(0.1);
+  assert.notEqual(open.game.outcome, null);
+  for (let i = 0; i < 60; i += 1) open.app.draw();
+  assert.ok(
+    sees(() => open.game.simulation.centerOfMass()),
+    "upright",
+  );
+  shape(667, 375);
+  assert.equal(open.app.view().upright, false);
+  assert.ok(
+    sees(() => open.game.simulation.centerOfMass()),
+    "sideways",
+  );
+  shape(390, 664);
+  assert.equal(open.app.view().upright, true);
+  assert.ok(
+    sees(() => open.game.simulation.centerOfMass()),
+    "upright again: in view at once, not after a pan from the far left",
+  );
+  // The same way up in another shape: where it was, a step nearer where it goes.
+  const before = open.app.left();
+  shape(430, 932);
+  assert.ok(
+    Math.abs(open.app.left() - before) <= 2,
+    `from ${before} to ${open.app.left()}`,
+  );
+});

@@ -270,3 +270,25 @@ test("sound can be switched off and on from any screen", () => {
   game.toggleSound();
   assert.equal(game.sound, true);
 });
+
+test("a flipped table is drawn where its body lies: on the ground, not above it", () => {
+  const game = begun(2);
+  // Nine tenths of the ideal throw flips the ladder's table.
+  advance(game, LOCK_SECONDS);
+  game.launchIdeal(0.92);
+  until(game, () => game.outcome !== null);
+  assert.equal(game.outcome, "flip");
+  advance(game, 6);
+  const [whole] = game.lot().debris;
+  assert.equal(whole.kind, "tableWhole");
+  // Its frames are cut around the pivot at its feet, which is its body's own place.
+  const [piece] = game.simulation.ragdoll.debris;
+  const at = piece.body.getPosition();
+  const { scale } = game.config;
+  assert.ok(
+    whole.y < 1,
+    `it is drawn ${whole.y.toFixed(1)} px above the ground`,
+  );
+  assert.ok(Math.abs(whole.x - at.x * scale) < 1e-9);
+  assert.ok(Math.abs(whole.y - at.y * scale) < 1e-9);
+});

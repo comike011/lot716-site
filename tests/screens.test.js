@@ -22,6 +22,8 @@ const sizes = [
   ["6.3-inch iPhone", 390, 844, 3, true],
   ["a phone sideways", 844, 340, 3, false],
   ["iPhone SE sideways", 667, 331, 2, false],
+  // A window taller than it is wide, on a screen that is not doubled: few rows over the ground line.
+  ["a tall, narrow window on a single-density screen", 900, 1000, 1, true],
   ["a laptop", 1280, 720, 1, false],
   ["an ultrawide window", 2560, 700, 1, false],
 ];
@@ -177,9 +179,11 @@ for (const [name, width, height, dpr, upright] of sizes) {
             control.y + control.h >= drawn.y + drawn.h,
           `${label} [${control.x},${control.y} ${control.w}x${control.h}] leaves part of its drawing [${drawn.x},${drawn.y} ${drawn.w}x${drawn.h}] uncovered`,
         );
+        // ...and wide enough to find with a thumb. Heights are in CSS pixels
+        // above, as the spec has them; a game pixel is not one size.
         assert.ok(
-          control.w >= 13 && control.h >= 13,
-          `${label} is only ${control.w}x${control.h}`,
+          control.w * view.css >= 44,
+          `${label} is ${(control.w * view.css).toFixed(0)} CSS pixels wide`,
         );
       }
       for (let a = 0; a < laid.length; a += 1)
