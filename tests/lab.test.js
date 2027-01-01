@@ -98,3 +98,61 @@ test("pickup and bus rows are informational, not acceptance marks", () => {
   };
   assert.deepEqual(evaluateMarks([good, informational], [goodBreaking]), []);
 });
+
+test("the breaking rows of every scene carry the joint and settling marks", () => {
+  const pickup = { ...good, setup: "pickup-breaking" };
+  const bus = { ...good, setup: "bus-breaking" };
+  const storm = { ...good, setup: "bus-storm" };
+  assert.deepEqual(
+    evaluateMarks([good], [goodBreaking, pickup, bus, storm]),
+    [],
+  );
+  const failures = evaluateMarks(
+    [good],
+    [
+      pickup,
+      { ...bus, air: 1.5 },
+      { ...storm, maxSep: 3.5, slowestSettle: 11 },
+    ],
+  );
+  assert.equal(failures.length, 3);
+  assert.match(failures[0], /breaking bus in-flight joint/);
+  assert.match(failures[1], /breaking bus in the storm post-impact joint/);
+  assert.match(
+    failures[2],
+    /breaking bus in the storm throws did not all settle/,
+  );
+  assert.ok(
+    evaluateMarks([good], [{ ...storm, air: NaN }]).length > 0,
+    "a storm row with no numbers cannot pass",
+  );
+});
+
+test("a throw that stuck in the snowbank finished when it stuck", () => {
+  const runs = [
+    {
+      result: "miss",
+      hit: null,
+      air: 0,
+      maxSep: 0,
+      maxLim: 0,
+      settle: 10.6,
+      plantedAt: 9.4,
+      planted: true,
+    },
+    {
+      result: "break",
+      hit: null,
+      air: 0,
+      maxSep: 0,
+      maxLim: 0,
+      settle: 3,
+      plantedAt: null,
+      planted: false,
+    },
+  ];
+  const row = lab.summarize("ladder-breaking", 1, runs, "ladder");
+  assert.equal(row.slowestSettle, 9.4);
+  assert.equal(row.planted, 1);
+  assert.equal(row.scene, "ladder");
+});
